@@ -1,0 +1,5183 @@
+<!doctype html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>TanStack Start - Field Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet" />
+    <link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/styles/github-dark-dimmed.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/13.0.3/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/languages/typescript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/languages/bash.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/languages/json.min.js"></script>
+    <style>
+      :root {
+        --ink-0: #0e0d0b;
+        --ink-1: #15130f;
+        --ink-2: #1c1a16;
+        --ink-3: #2a2620;
+        --ink-4: #3a352d;
+        --line: #2e2a23;
+        --line-soft: #221f1a;
+        --paper: #ece6d8;
+        --paper-dim: #c9c2b3;
+        --paper-mute: #8b8576;
+        --paper-faint: #5b574d;
+        --accent: #d97706;
+        --accent-bright: #f59e0b;
+        --accent-soft: #d97706cc;
+        --accent-tint: #d9770622;
+        --green: #84a98c;
+        --red: #c08177;
+        --shadow: 0 1px 0 #00000040, 0 12px 40px -12px #00000080;
+
+        --font-display: "Fraunces", "Times New Roman", serif;
+        --font-body: "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background: var(--ink-0);
+        color: var(--paper);
+        font-family: var(--font-body);
+        font-size: 15.5px;
+        line-height: 1.65;
+        font-feature-settings: "ss01", "cv11";
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        overflow-x: hidden;
+      }
+
+      /* paper grain overlay */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 999;
+        opacity: 0.035;
+        mix-blend-mode: overlay;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='180' height='180' filter='url(%23n)' opacity='0.7'/></svg>");
+      }
+
+      ::selection {
+        background: var(--accent);
+        color: var(--ink-0);
+      }
+
+      /* ========= Layout ========= */
+      .app {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+        background: var(--ink-1);
+        border-right: 1px solid var(--line);
+        padding: 28px 0 40px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--ink-4) transparent;
+      }
+
+      .sidebar::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      .sidebar::-webkit-scrollbar-thumb {
+        background: var(--ink-4);
+        border-radius: 4px;
+      }
+
+      .sidebar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .brand {
+        padding: 0 28px 28px;
+        border-bottom: 1px solid var(--line-soft);
+        margin-bottom: 18px;
+      }
+
+      .brand-mark {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+
+      .brand-no {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--paper-faint);
+        letter-spacing: 0.08em;
+      }
+
+      .brand-title {
+        font-family: var(--font-display);
+        font-weight: 500;
+        font-size: 26px;
+        line-height: 1;
+        letter-spacing: -0.02em;
+        font-style: italic;
+        color: var(--paper);
+      }
+
+      .brand-sub {
+        font-size: 12px;
+        color: var(--paper-mute);
+        margin-top: 2px;
+        letter-spacing: 0.01em;
+      }
+
+      .progress-shell {
+        margin: 16px 28px 24px;
+        padding: 14px 16px;
+        background: var(--ink-2);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+      }
+
+      .progress-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 9px;
+        font-size: 11px;
+        color: var(--paper-mute);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .progress-row .pct {
+        color: var(--accent-bright);
+        font-family: var(--font-mono);
+        font-weight: 500;
+      }
+
+      .progress-bar {
+        height: 4px;
+        background: var(--ink-3);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent), var(--accent-bright));
+        width: 0%;
+        transition: width 0.5s ease;
+      }
+
+      .reset-btn {
+        margin-top: 10px;
+        background: transparent;
+        border: none;
+        color: var(--paper-faint);
+        font-size: 11px;
+        font-family: var(--font-mono);
+        cursor: pointer;
+        padding: 0;
+        text-decoration: underline;
+        text-decoration-color: transparent;
+        transition: color .15s, text-decoration-color .15s;
+      }
+
+      .reset-btn:hover {
+        color: var(--paper-mute);
+        text-decoration-color: var(--paper-mute);
+      }
+
+      .nav-section {
+        padding: 0 28px;
+        margin-top: 22px;
+      }
+
+      .nav-section-title {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--paper-faint);
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .nav-section-title::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--line-soft);
+      }
+
+      .nav-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 10px 6px 12px;
+        color: var(--paper-dim);
+        text-decoration: none;
+        font-size: 13.5px;
+        border-left: 2px solid transparent;
+        margin-left: -12px;
+        transition: color .12s, border-color .12s, background .12s;
+        cursor: pointer;
+        border-radius: 0 3px 3px 0;
+      }
+
+      .nav-link .check {
+        width: 12px;
+        height: 12px;
+        border: 1.5px solid var(--ink-4);
+        border-radius: 50%;
+        flex-shrink: 0;
+        transition: all .15s;
+        position: relative;
+      }
+
+      .nav-link.done .check {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+
+      .nav-link.done .check::after {
+        content: "";
+        position: absolute;
+        inset: 2.5px;
+        background: var(--ink-0);
+        clip-path: polygon(14% 44%, 0 60%, 40% 100%, 100% 20%, 84% 6%, 38% 70%);
+      }
+
+      .nav-link:hover {
+        color: var(--paper);
+        background: var(--ink-2);
+        border-left-color: var(--ink-4);
+      }
+
+      .nav-link.active {
+        color: var(--paper);
+        border-left-color: var(--accent);
+        background: linear-gradient(90deg, var(--accent-tint), transparent);
+      }
+
+      .nav-link.active .check {
+        border-color: var(--accent-soft);
+      }
+
+      /* ========= Main column ========= */
+      .main {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: rgba(14, 13, 11, 0.85);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--line-soft);
+        padding: 14px 56px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12.5px;
+        color: var(--paper-mute);
+      }
+
+      .topbar .crumbs {
+        font-family: var(--font-mono);
+        letter-spacing: 0.04em;
+      }
+
+      .topbar .crumbs .sep {
+        color: var(--paper-faint);
+        margin: 0 8px;
+      }
+
+      .topbar .crumbs .here {
+        color: var(--paper);
+      }
+
+      .topbar .meta {
+        display: flex;
+        gap: 18px;
+        font-size: 11.5px;
+      }
+
+      .topbar .meta .pill {
+        padding: 3px 10px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--paper-mute);
+        font-family: var(--font-mono);
+        letter-spacing: 0.04em;
+      }
+
+      .topbar .meta .pill.score {
+        color: var(--accent-bright);
+        border-color: var(--accent-soft);
+      }
+
+      .content {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 60px 56px 160px;
+        flex: 1;
+        width: 100%;
+      }
+
+      .lesson-frame {
+        display: none;
+      }
+
+      .lesson-frame.active {
+        display: block;
+        animation: fadeIn .35s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* HOME view */
+      .home .display {
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: clamp(48px, 7vw, 88px);
+        line-height: 0.94;
+        letter-spacing: -0.035em;
+        color: var(--paper);
+        margin: 8px 0 18px;
+      }
+
+      .home .display em {
+        font-style: italic;
+        color: var(--accent-bright);
+        font-weight: 300;
+      }
+
+      .home .kicker {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--paper-faint);
+        margin-bottom: 24px;
+      }
+
+      .home .lede {
+        font-family: var(--font-display);
+        font-size: 21px;
+        line-height: 1.42;
+        color: var(--paper-dim);
+        font-weight: 300;
+        max-width: 640px;
+        margin-bottom: 56px;
+        font-style: italic;
+      }
+
+      .home-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        padding: 28px 0;
+        margin-bottom: 56px;
+      }
+
+      .home-stat .num {
+        font-family: var(--font-display);
+        font-size: 44px;
+        font-weight: 500;
+        line-height: 1;
+        color: var(--accent-bright);
+        letter-spacing: -0.02em;
+      }
+
+      .home-stat .lbl {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--paper-mute);
+        margin-top: 6px;
+      }
+
+      .home-toc h3 {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: var(--paper-faint);
+        margin: 0 0 18px;
+        font-weight: 500;
+      }
+
+      .home-sections {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1px;
+        background: var(--line-soft);
+        border: 1px solid var(--line-soft);
+      }
+
+      .home-section-card {
+        background: var(--ink-1);
+        padding: 22px 24px;
+        cursor: pointer;
+        transition: background .15s;
+        text-decoration: none;
+        color: inherit;
+        display: block;
+      }
+
+      .home-section-card:hover {
+        background: var(--ink-2);
+      }
+
+      .home-section-card .num {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--accent);
+        letter-spacing: 0.1em;
+        margin-bottom: 8px;
+      }
+
+      .home-section-card .ttl {
+        font-family: var(--font-display);
+        font-size: 22px;
+        font-weight: 500;
+        color: var(--paper);
+        margin-bottom: 4px;
+        line-height: 1.1;
+        letter-spacing: -0.01em;
+      }
+
+      .home-section-card .lessons {
+        font-size: 12px;
+        color: var(--paper-mute);
+        font-family: var(--font-mono);
+      }
+
+      /* Lesson body */
+      .lesson-eyebrow {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--paper-faint);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .lesson-eyebrow .num {
+        color: var(--accent);
+      }
+
+      .lesson-eyebrow .source {
+        flex: 1;
+        height: 1px;
+        background: var(--line-soft);
+      }
+
+      .lesson-title {
+        font-family: var(--font-display);
+        font-size: clamp(34px, 4.5vw, 52px);
+        font-weight: 400;
+        line-height: 1.02;
+        letter-spacing: -0.025em;
+        color: var(--paper);
+        margin: 0 0 12px;
+      }
+
+      .lesson-source {
+        font-size: 12px;
+        color: var(--paper-faint);
+        margin-bottom: 36px;
+        font-family: var(--font-mono);
+        word-break: break-all;
+      }
+
+      .lesson-source a {
+        color: var(--paper-mute);
+        text-decoration: none;
+        border-bottom: 1px dotted var(--paper-faint);
+      }
+
+      .lesson-source a:hover {
+        color: var(--accent-bright);
+        border-bottom-color: var(--accent-bright);
+      }
+
+      .prose {
+        color: var(--paper-dim);
+      }
+
+      .prose p {
+        margin: 0 0 16px;
+      }
+
+      .prose strong {
+        color: var(--paper);
+        font-weight: 600;
+      }
+
+      .prose em {
+        color: var(--paper);
+        font-style: italic;
+      }
+
+      .prose h1,
+      .prose h2,
+      .prose h3,
+      .prose h4 {
+        font-family: var(--font-display);
+        color: var(--paper);
+        line-height: 1.15;
+        margin: 38px 0 14px;
+        letter-spacing: -0.015em;
+        font-weight: 500;
+      }
+
+      .prose h1 {
+        font-size: 32px;
+      }
+
+      .prose h2 {
+        font-size: 26px;
+        border-bottom: 1px solid var(--line-soft);
+        padding-bottom: 8px;
+      }
+
+      .prose h3 {
+        font-size: 21px;
+      }
+
+      .prose h4 {
+        font-size: 17px;
+        font-style: italic;
+        color: var(--paper-dim);
+      }
+
+      .prose ul,
+      .prose ol {
+        margin: 0 0 16px;
+        padding-left: 22px;
+      }
+
+      .prose li {
+        margin: 4px 0;
+      }
+
+      .prose li::marker {
+        color: var(--accent);
+      }
+
+      .prose ol li::marker {
+        color: var(--paper-faint);
+        font-family: var(--font-mono);
+        font-size: 12px;
+      }
+
+      .prose a {
+        color: var(--accent-bright);
+        text-decoration: none;
+        border-bottom: 1px solid var(--accent-soft);
+        transition: border-color .15s;
+      }
+
+      .prose a:hover {
+        border-bottom-color: var(--accent-bright);
+      }
+
+      .prose code {
+        font-family: var(--font-mono);
+        font-size: 0.88em;
+        background: var(--ink-2);
+        color: var(--accent-bright);
+        padding: 2px 6px;
+        border-radius: 3px;
+        border: 1px solid var(--line-soft);
+      }
+
+      .prose pre {
+        margin: 18px 0 24px;
+        background: var(--ink-1) !important;
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--accent);
+        border-radius: 4px;
+        padding: 0;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .prose pre::before {
+        content: attr(data-lang);
+        position: absolute;
+        top: 8px;
+        right: 12px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--paper-faint);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        pointer-events: none;
+      }
+
+      .prose pre code {
+        display: block;
+        padding: 18px 20px 16px !important;
+        background: transparent !important;
+        border: none;
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--paper-dim);
+        overflow-x: auto;
+        border-radius: 0;
+      }
+
+      .prose pre code::-webkit-scrollbar {
+        height: 6px;
+      }
+
+      .prose pre code::-webkit-scrollbar-thumb {
+        background: var(--ink-3);
+        border-radius: 3px;
+      }
+
+      .prose blockquote {
+        margin: 22px 0;
+        padding: 14px 22px;
+        border-left: 3px solid var(--accent);
+        background: var(--accent-tint);
+        color: var(--paper);
+        font-style: italic;
+        font-family: var(--font-display);
+        font-size: 17px;
+        border-radius: 0 4px 4px 0;
+      }
+
+      .prose blockquote p:last-child {
+        margin-bottom: 0;
+      }
+
+      .prose table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 22px 0;
+        font-size: 13.5px;
+        overflow: hidden;
+        background: var(--ink-1);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        display: block;
+        overflow-x: auto;
+      }
+
+      .prose table th {
+        background: var(--ink-2);
+        color: var(--paper);
+        text-align: left;
+        padding: 11px 14px;
+        font-weight: 600;
+        border-bottom: 1px solid var(--line);
+        font-size: 12.5px;
+        font-family: var(--font-mono);
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+      }
+
+      .prose table td {
+        padding: 11px 14px;
+        border-bottom: 1px solid var(--line-soft);
+        color: var(--paper-dim);
+        vertical-align: top;
+      }
+
+      .prose table tr:last-child td {
+        border-bottom: none;
+      }
+
+      .prose table tr:hover td {
+        background: var(--ink-2);
+      }
+
+      .prose table code {
+        font-size: 12px;
+      }
+
+      .prose hr {
+        border: none;
+        margin: 36px 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--line), transparent);
+      }
+
+      /* ========= Quiz ========= */
+      .quiz {
+        margin-top: 56px;
+        padding: 36px 36px 32px;
+        background: var(--ink-1);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        position: relative;
+      }
+
+      .quiz::before {
+        content: "";
+        position: absolute;
+        top: -1px;
+        left: -1px;
+        right: -1px;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      }
+
+      .quiz-eyebrow {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 8px;
+      }
+
+      .quiz-title {
+        font-family: var(--font-display);
+        font-size: 26px;
+        font-weight: 500;
+        color: var(--paper);
+        margin: 0 0 6px;
+        letter-spacing: -0.015em;
+        font-style: italic;
+      }
+
+      .quiz-sub {
+        font-size: 13px;
+        color: var(--paper-mute);
+        margin-bottom: 28px;
+      }
+
+      .question {
+        margin-bottom: 30px;
+        padding-bottom: 30px;
+        border-bottom: 1px dashed var(--line-soft);
+      }
+
+      .question:last-of-type {
+        border-bottom: none;
+        padding-bottom: 0;
+        margin-bottom: 0;
+      }
+
+      .q-num {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--paper-faint);
+        letter-spacing: 0.12em;
+        margin-bottom: 8px;
+      }
+
+      .q-text {
+        font-size: 16px;
+        color: var(--paper);
+        margin-bottom: 16px;
+        font-weight: 500;
+        line-height: 1.45;
+      }
+
+      .options {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .option {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px 16px;
+        background: var(--ink-2);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all .15s;
+        text-align: left;
+        font: inherit;
+        color: var(--paper-dim);
+        width: 100%;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      .option:hover:not(:disabled) {
+        background: var(--ink-3);
+        border-color: var(--ink-4);
+        color: var(--paper);
+      }
+
+      .option .letter {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--paper-faint);
+        flex-shrink: 0;
+        width: 20px;
+        height: 20px;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 1px;
+        transition: all .15s;
+      }
+
+      .option:hover:not(:disabled) .letter {
+        border-color: var(--paper-faint);
+        color: var(--paper-mute);
+      }
+
+      .option.correct {
+        background: #1f2a1c;
+        border-color: var(--green);
+        color: var(--paper);
+      }
+
+      .option.correct .letter {
+        background: var(--green);
+        color: var(--ink-0);
+        border-color: var(--green);
+      }
+
+      .option.wrong {
+        background: #2a1c1c;
+        border-color: var(--red);
+        color: var(--paper);
+      }
+
+      .option.wrong .letter {
+        background: var(--red);
+        color: var(--ink-0);
+        border-color: var(--red);
+      }
+
+      .option:disabled {
+        cursor: default;
+      }
+
+      .explain {
+        margin-top: 12px;
+        padding: 12px 16px;
+        background: var(--ink-0);
+        border-left: 2px solid var(--accent);
+        border-radius: 0 3px 3px 0;
+        font-size: 13px;
+        color: var(--paper-dim);
+        line-height: 1.55;
+        display: none;
+      }
+
+      .explain.show {
+        display: block;
+        animation: slideIn .25s ease;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(-4px);
+        }
+
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      .explain b {
+        color: var(--accent-bright);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        display: block;
+        margin-bottom: 4px;
+        font-weight: 500;
+      }
+
+      .quiz-summary {
+        margin-top: 28px;
+        padding: 18px 22px;
+        background: var(--ink-2);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .quiz-summary.show {
+        display: flex;
+      }
+
+      .quiz-summary .label {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--paper-mute);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .quiz-summary .score {
+        font-family: var(--font-display);
+        font-size: 28px;
+        font-weight: 500;
+        color: var(--accent-bright);
+      }
+
+      .quiz-summary .mark-done {
+        background: var(--accent);
+        color: var(--ink-0);
+        border: none;
+        padding: 10px 20px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        cursor: pointer;
+        border-radius: 3px;
+        font-weight: 600;
+        transition: background .15s;
+      }
+
+      .quiz-summary .mark-done:hover {
+        background: var(--accent-bright);
+      }
+
+      .quiz-summary .mark-done.done {
+        background: var(--green);
+      }
+
+      /* lesson nav (prev/next) */
+      .lesson-nav {
+        margin-top: 60px;
+        padding-top: 28px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .lesson-nav-btn {
+        flex: 1;
+        background: transparent;
+        border: 1px solid var(--line);
+        padding: 16px 20px;
+        color: var(--paper-dim);
+        cursor: pointer;
+        text-align: left;
+        border-radius: 4px;
+        font: inherit;
+        transition: all .15s;
+        text-decoration: none;
+        display: block;
+      }
+
+      .lesson-nav-btn:hover {
+        border-color: var(--accent-soft);
+        color: var(--paper);
+        background: var(--ink-1);
+      }
+
+      .lesson-nav-btn .dir {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--paper-faint);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+      }
+
+      .lesson-nav-btn .ttl {
+        font-family: var(--font-display);
+        font-size: 18px;
+        font-weight: 500;
+        color: var(--paper);
+        line-height: 1.2;
+      }
+
+      .lesson-nav-btn.next {
+        text-align: right;
+      }
+
+      .lesson-nav-btn.disabled {
+        opacity: 0.3;
+        pointer-events: none;
+      }
+
+      /* mobile */
+      @media (max-width: 920px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+
+        .sidebar {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 280px;
+          transform: translateX(-100%);
+          transition: transform .25s ease;
+          z-index: 100;
+        }
+
+        .sidebar.open {
+          transform: translateX(0);
+        }
+
+        .topbar {
+          padding: 12px 20px;
+        }
+
+        .content {
+          padding: 32px 22px 100px;
+        }
+
+        .menu-btn {
+          display: inline-flex !important;
+        }
+
+        .home .display {
+          font-size: 44px;
+        }
+
+        .home-sections {
+          grid-template-columns: 1fr;
+        }
+
+        .home-stats {
+          grid-template-columns: 1fr 1fr 1fr;
+          gap: 12px;
+        }
+
+        .home-stat .num {
+          font-size: 32px;
+        }
+
+        .quiz {
+          padding: 22px 18px;
+        }
+
+        .lesson-nav {
+          flex-direction: column;
+        }
+      }
+
+      .menu-btn {
+        display: none;
+        background: var(--ink-2);
+        border: 1px solid var(--line);
+        color: var(--paper);
+        padding: 6px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-family: var(--font-mono);
+        font-size: 12px;
+      }
+
+      /* loading state */
+      .loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 60vh;
+        color: var(--paper-faint);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      /* Backdrop for mobile menu */
+      .backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 50;
+      }
+
+      .backdrop.show {
+        display: block;
+      }
+    </style>
+  </head>
+
+  <body>
+
+    <div class="app">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand">
+          <div class="brand-mark">
+            <span class="brand-no">№ 01</span>
+          </div>
+          <div class="brand-title"><em>TanStack</em> Start</div>
+          <div class="brand-sub">A field guide for Next.js refugees</div>
+        </div>
+
+        <div class="progress-shell">
+          <div class="progress-row">
+            <span>Progress</span>
+            <span class="pct"><span id="pctNum">0</span>%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <button class="reset-btn" id="resetBtn">reset progress</button>
+        </div>
+
+        <nav id="nav"></nav>
+      </aside>
+
+      <div class="backdrop" id="backdrop"></div>
+
+      <main class="main">
+        <div class="topbar">
+          <button class="menu-btn" id="menuBtn">≡ Menu</button>
+          <div class="crumbs" id="crumbs">
+            <span class="here">Field Guide</span>
+          </div>
+          <div class="meta">
+            <span class="pill">RC · v1 soon</span>
+            <span class="pill score" id="scorePill" style="display:none">— / —</span>
+          </div>
+        </div>
+
+        <div class="content" id="content">
+          <div class="loading">loading the chapters…</div>
+        </div>
+      </main>
+    </div>
+
+    <script type="text/markdown" id="md-source"># Learn TanStack Start (TSS)
+
+> Compiled study notes for the team migrating from **Next.js 16** to **TanStack Start (RC)**.
+> Each section cites the canonical TanStack Start docs URL. Where useful, a `vs Next.js 16` line maps the concept to its Next.js App Router counterpart.
+> Source of truth: https://tanstack.com/start/latest/docs/framework/react/overview
+
+## Table of Contents
+
+### Getting Started
+- [Overview](#tanstack-start-overview-cited)
+- [Getting Started](#tanstack-start-getting-started-cited)
+- [Build from Scratch](#tanstack-start-build-from-scratch-cited)
+
+### Comparison
+- [Comparison (vs Next.js / React Router)](#tanstack-start-vs-nextjs-vs-react-router---comparison-cited)
+- [Start vs Next.js (deep dive)](#tanstack-start-vs-nextjs-cited)
+- [Migrate from Next.js](#migrate-from-nextjs-cited)
+
+### Core / Routing
+- [Routing](#routing-cited)
+- [Execution Model](#execution-model-cited)
+- [Code Execution Patterns](#code-execution-patterns-cited)
+- [Import Protection](#import-protection-cited)
+- [Environment Variables](#environment-variables-cited)
+
+### Server
+- [Server Functions](#server-functions-cited)
+- [Server Components](#server-components-cited)
+- [Static Server Functions](#static-server-functions-cited)
+- [Environment Functions](#environment-functions-cited)
+- [Middleware](#middleware-cited)
+
+### Rendering / Routes
+- [Error Boundaries](#error-boundaries-cited)
+- [Server Routes](#server-routes-cited)
+- [Hydration Errors](#hydration-errors-cited)
+- [Selective SSR](#selective-ssr-cited)
+- [SPA Mode](#spa-mode-cited)
+- [Static Prerendering](#static-prerendering-cited)
+- [Incremental Static Regeneration](#incremental-static-regeneration-isr-cited)
+
+### Entry / Hosting
+- [Server Entry Point](#server-entry-point-cited)
+- [CDN Asset URLs](#cdn-asset-urls-cited)
+- [Client Entry Point](#client-entry-point-cited)
+- [Hosting](#hosting-cited)
+
+### Auth / Data
+- [Authentication Overview](#authentication-overview-cited)
+- [Databases](#databases-cited)
+- [Observability](#observability-cited)
+
+### Misc
+- [Path Aliases](#path-aliases-cited)
+- [Tailwind CSS Integration](#tailwind-css-integration-cited)
+- [Rendering Markdown](#rendering-markdown-cited)
+- [SEO](#seo-cited)
+- [LLM Optimization (LLMO)](#llm-optimization-llmo-cited)
+
+---
+
+## Mental Model — Quick Cheatsheet
+
+| Next.js 16 (App Router) | TanStack Start equivalent |
+|---|---|
+| `app/layout.tsx` | `src/routes/__root.tsx` (owns full `<html>` document) |
+| `app/page.tsx` | `src/routes/index.tsx` |
+| `app/posts/[slug]/page.tsx` | `src/routes/posts/$slug.tsx` |
+| `app/posts/[...rest]/page.tsx` | `src/routes/posts/$.tsx` (`_splat` param) |
+| `app/api/x/route.ts` | `src/routes/api/x.ts` (`server.handlers`) |
+| `'use server'` action | `createServerFn().handler(...)` |
+| Server Component (default) | Isomorphic component + opt-in `createServerOnlyFn` / RSC plugin |
+| `'use client'` | Default — everything client-eligible unless wrapped |
+| `middleware.ts` | `createMiddleware()` (request) or `_authed.tsx` `beforeLoad` |
+| `error.tsx` | `errorComponent` on route |
+| `loading.tsx` | `pendingComponent` on route (TanStack Router) |
+| `metadata` / `generateMetadata` | `head: () => ({ meta, links, scripts })` on route |
+| `not-found.tsx` | `throw notFound()` + `notFoundComponent` |
+| `revalidate = N` / `revalidateTag` | `Cache-Control: s-maxage=… stale-while-revalidate=…` |
+| `generateStaticParams` | `prerender.crawlLinks` + `pages` config |
+| `output: 'export'` | SPA mode (`spa.enabled: true`) |
+| `next/link` | `import { Link } from '@tanstack/react-router'` (`to=` not `href=`) |
+| `next/image` | `@unpic/react` (recommended) |
+| `next/font` | Fontsource + CSS `@import` |
+| `NEXT_PUBLIC_*` | `VITE_*` (read via `import.meta.env`) |
+| `app/sitemap.ts`, `app/robots.ts` | `routes/sitemap[.]xml.ts`, `routes/robots[.]txt.ts` |
+| RSC by default | RSC experimental, opt-in via Vite plugin |
+| Turbopack | Vite |
+| Vercel-optimized | Cloudflare / Netlify / Railway first-party; Vercel via Nitro |
+
+---
+
+## Status & Maturity
+
+- TanStack Start is currently **Release Candidate** (approaching v1).
+- RSC support is **experimental** — requires `@vitejs/plugin-rsc`, React 19+, Vite 7+.
+- Several features (Static Server Functions, Import Protection, OpenTelemetry) are flagged experimental in their respective guide pages.
+- Open questions tracked in [Auth/Data → Open questions](#authentication-overview-cited) section.
+
+---
+
+
+## Section 1 — Getting Started
+
+### TanStack Start Overview (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/overview
+
+- Full-stack React framework built on TanStack Router + Vite. Not a routing library extension - it's a complete framework.
+- Currently **Release Candidate** - API is stable, may have bugs; v1 expected soon. Do NOT treat as experimental for new projects, but be prepared for edge-case bugs.
+- Core stack: TanStack Router (type-safe routing, nested routes, search params, data loading) + Vite (bundler).
+- Key features: full-document SSR, streaming, server functions, API routes, middleware + context, type-safe RPC, dual-stack bundling, cross-platform deployment, end-to-end TypeScript.
+- Experimental React Server Components support available.
+- Router alone = client-side only. Start extends Router with server capabilities - there is no hybrid mode; pick one.
+- Open source, maintained by TanStack LLC (bootstrapped, non-VC).
+
+vs Next.js 16: Start is to TanStack Router what Next.js is to React - the full-stack wrapper. RSC support is experimental in Start; it's first-class in Next.js App Router.
+
+---
+
+### TanStack Start: Getting Started (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/getting-started
+
+- Three ways to start: TanStack Builder (AI-first, recommended), CLI, or clone an example.
+- CLI:
+```bash
+npx @tanstack/cli@latest create
+```
+Prompts for package manager + optional tools (Tailwind, ESLint).
+
+- Clone a specific example:
+```bash
+npx gitpick TanStack/router/tree/main/examples/react/start-basic start-basic
+cd start-basic
+npm install
+npm run dev
+```
+
+- 10 official starter templates: Basic, Basic + Auth, Counter, Basic + React Query, Clerk Auth, Convex + Trellaux, Supabase, Trellaux, WorkOS, Material UI. Each has a StackBlitz preview.
+- Next.js migration guide exists. Remix 2 / React Router 7 guides are coming.
+- After setup, proceed to the Routing guide.
+
+vs Next.js 16: `create-next-app` equivalent is `npx @tanstack/cli@latest create`. No Turbopack equivalent - Vite is the bundler.
+
+---
+
+### TanStack Start: Build from Scratch (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/build-from-scratch
+
+**Install:**
+```shell
+npm i @tanstack/react-start @tanstack/react-router react react-dom
+npm i -D vite @vitejs/plugin-react typescript @types/react @types/react-dom @types/node
+```
+
+**`tsconfig.json`:**
+```json
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "moduleResolution": "Bundler",
+    "module": "ESNext",
+    "target": "ES2022",
+    "skipLibCheck": true,
+    "strictNullChecks": true
+  }
+}
+```
+
+**`vite.config.ts`:**
+```ts
+import { defineConfig } from 'vite'
+import { tanstackStart } from '@tanstack/react-start/plugin/vite'
+import viteReact from '@vitejs/plugin-react'
+
+export default defineConfig({
+  server: { port: 3000 },
+  resolve: { tsconfigPaths: true },
+  plugins: [tanstackStart(), viteReact()],
+})
+```
+
+**`package.json` scripts:**
+```json
+{ "type": "module", "scripts": { "dev": "vite dev", "build": "vite build" } }
+```
+
+**Minimal file structure:**
+```
+src/
+  routes/
+    __root.tsx    ← required root route
+  router.tsx      ← router factory
+  routeTree.gen.ts  ← auto-generated, do not edit
+vite.config.ts
+tsconfig.json
+```
+
+**`src/router.tsx`** - router factory (called by framework internals):
+```tsx
+import { createRouter } from '@tanstack/react-router'
+import { routeTree } from './routeTree.gen'
+
+export function getRouter() {
+  return createRouter({ routeTree, scrollRestoration: true })
+}
+```
+
+**`src/routes/__root.tsx`** - owns the full HTML document (no separate `_document`/`layout.tsx` at root):
+```tsx
+import { Outlet, createRootRoute, HeadContent, Scripts } from '@tanstack/react-router'
+
+export const Route = createRootRoute({
+  head: () => ({
+    meta: [
+      { charSet: 'utf-8' },
+      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+      { title: 'TanStack Start Starter' },
+    ],
+  }),
+  component: RootComponent,
+})
+
+function RootComponent() {
+  return (
+    <html>
+      <head><HeadContent /></head>
+      <body><Outlet /><Scripts /></body>
+    </html>
+  )
+}
+```
+
+**Server functions + loader pattern** (`src/routes/index.tsx`):
+```tsx
+import { createFileRoute, useRouter } from '@tanstack/react-router'
+import { createServerFn } from '@tanstack/react-start'
+
+const getCount = createServerFn({ method: 'GET' }).handler(() => readCount())
+
+const updateCount = createServerFn({ method: 'POST' })
+  .inputValidator((d: number) => d)
+  .handler(async ({ data }) => { /* write to db/file */ })
+
+export const Route = createFileRoute('/')({
+  component: Home,
+  loader: async () => await getCount(),
+})
+
+function Home() {
+  const router = useRouter()
+  const state = Route.useLoaderData()
+  return (
+    <button onClick={() => updateCount({ data: 1 }).then(() => router.invalidate())}>
+      Add 1 to {state}?
+    </button>
+  )
+}
+```
+
+**Key concepts:**
+- `createServerFn` = type-safe RPC callable from client or loaders. Replaces Next.js Server Actions / Route Handlers.
+- `Route.useLoaderData()` = typed access to loader return value. vs Next.js: equivalent to `use(promise)` or passing props from a Server Component down; here it's explicit and type-safe.
+- `router.invalidate()` = re-runs loaders after mutation. vs Next.js: `revalidatePath()` / `revalidateTag()` equivalent.
+- `routeTree.gen.ts` is **auto-generated** by the Vite plugin on `dev`/`build` - never edit manually. vs Next.js: no equivalent; Next.js infers routes from the filesystem without codegen.
+- `__root.tsx` owns the `<html>` shell including `<HeadContent />` and `<Scripts />` - both are required. Forgetting `<Scripts />` breaks hydration.
+- `head()` on the root route sets default meta; child routes can override with their own `head()`.
+- `moduleResolution: "Bundler"` in tsconfig is required - not `"Node"` or `"Node16"`.
+
+---
+
+## Section 2 — Comparison & Migration
+
+### TanStack Start vs Next.js vs React Router - Comparison (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/comparison
+
+**Core philosophy:**
+- TanStack Start: "maximum developer freedom with best-in-class type safety," Vite-based, no vendor lock-in
+- Next.js: "production-ready with optimal defaults, best with Vercel," convention-based, RSC-first
+- React Router: "web fundamentals with progressive enhancement," works without JS
+
+**Feature matrix:**
+
+| Feature | TanStack Start | Next.js | React Router |
+|---------|----------------|---------|--------------|
+| SSR Control | Selective per-route | Requires workarounds | Requires workarounds |
+| Built-in SWR Caching | Via TanStack Router | Fetch cache only | Not included |
+| Server Function Middleware | Both client & server | Unavailable | Server-side only |
+| Dev Server Startup | Fast (Vite) | Slow | Fast (Vite) |
+| Type-First Architecture | Yes | No | No |
+
+**Key gotchas:**
+- Next.js + React Router are production-proven at scale; TanStack Start is RC stage (feature-complete, stabilizing toward v1)
+- This comparison deliberately excludes routing details - see TanStack Router comparison for nested routes, type safety, loaders
+- Next.js HMR described as "sluggish... even with Turbopack optimization"
+
+---
+
+### TanStack Start vs Next.js (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/start-vs-nextjs
+
+**Mental model inversion:**
+- Next.js: Server Components by default → add `"use client"` for interactivity
+- TanStack Start: Interactive components by default → opt into server-only where beneficial
+
+**Routing & type safety gaps:**
+
+TanStack Router (Start's router) has capabilities Next.js lacks:
+- Typesafe search params and path params with compile-time validation (typos = compiler errors)
+- Route lifecycle hooks (mount/transition/unmount)
+- Code-based route definitions
+- Built-in devtools
+- Navigation blocking for unsaved changes
+
+**Caching architecture:**
+
+| Framework | Approach |
+|-----------|----------|
+| Next.js | Multi-layer implicit caching (request memoization, data cache, full route cache, router cache) |
+| TanStack Start | Explicit SWR primitives via TanStack Query patterns |
+
+**Server functions comparison:**
+
+Next.js (no compile-time input validation):
+```tsx
+'use server'
+export async function createPost(formData: FormData) {
+  const title = formData.get('title') // No type safety on inputs
+  return db.posts.create({ title })
+}
+```
+
+TanStack Start (validated + middleware chain):
+```tsx
+export const createPost = createServerFn({ method: 'POST' })
+  .validator(z.object({ title: z.string().min(1) }))
+  .middleware([authMiddleware])
+  .handler(async ({ data, context }) => { /* typed */ })
+```
+
+**Summary table:**
+
+| Aspect | TanStack Start | Next.js |
+|--------|----------------|---------|
+| Philosophy | Developer control, explicit patterns | Platform integration, conventions |
+| Type safety | End-to-end, compile-time | TypeScript with boundary gaps |
+| Caching | Explicit SWR primitives | Multi-layer implicit caching |
+| Build tool | Vite | Turbopack/Webpack |
+| Deployment | Equal support everywhere | Optimized for Vercel |
+
+**Maturity note:** Next.js has more ecosystem content/mindshare; Start has "2+ years of development, approaching 1.0."
+
+---
+
+### Migrate from Next.js (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/migrate-from-next-js
+
+**Route convention mapping:**
+
+| Route | Next.js | TanStack Start |
+|-------|---------|----------------|
+| Root layout | `src/app/layout.tsx` | `src/app/__root.tsx` |
+| Home (`/`) | `src/app/page.tsx` | `src/app/index.tsx` |
+| Static (`/posts`) | `src/app/posts/page.tsx` | `src/app/posts.tsx` |
+| Dynamic | `src/app/posts/[slug]/page.tsx` | `src/app/posts/$slug.tsx` |
+| Catch-all | `src/app/posts/[...slug]/page.tsx` | `src/app/posts/$.tsx` |
+| API route | `src/app/api/endpoint/route.ts` | `src/app/api/endpoint.ts` |
+
+**Step-by-step migration:**
+
+1. Uninstall Next.js and remove config files:
+```sh
+npm uninstall @tailwindcss/postcss next
+rm postcss.config.* next.config.*
+```
+
+2. Install Start stack:
+```sh
+npm i @tanstack/react-router @tanstack/react-start nitro vite @vitejs/plugin-react
+npm i -D @tailwindcss/vite tailwindcss
+```
+
+3. `vite.config.ts`:
+```ts
+import { defineConfig } from 'vite'
+import { tanstackStart } from '@tanstack/react-start/plugin/vite'
+import viteReact from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+import { nitro } from 'nitro/vite'
+
+export default defineConfig({
+  server: { port: 3000 },
+  resolve: { tsconfigPaths: true },
+  plugins: [
+    tailwindcss(),
+    tanstackStart({
+      srcDirectory: 'src',
+      router: {
+        routesDirectory: 'app', // keeps parity with Next.js app/ convention
+      },
+    }),
+    viteReact(),
+    nitro(),
+  ],
+})
+```
+
+4. `package.json` scripts:
+```json
+{
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "start": "node .output/server/index.mjs"
+  }
+}
+```
+
+5. Root layout - `src/app/layout.tsx` → `src/app/__root.tsx`:
+```tsx
+import { Outlet, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router"
+import appCss from "./globals.css?url"
+
+export const Route = createRootRoute({
+  head: () => ({
+    meta: [
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { title: "TanStack Start Starter" }
+    ],
+    links: [{ rel: 'stylesheet', href: appCss }],
+  }),
+  component: RootLayout,
+})
+
+function RootLayout() {
+  return (
+    <html lang="en">
+      <head><HeadContent /></head>
+      <body>
+        <Outlet />
+        <Scripts />
+      </body>
+    </html>
+  )
+}
+```
+
+6. Home page - `src/app/page.tsx` → `src/app/index.tsx`:
+```tsx
+import { createFileRoute } from '@tanstack/react-router'
+
+export const Route = createFileRoute('/')({
+  component: Home,
+})
+
+function Home() {
+  return <main>...</main>
+}
+```
+
+7. Router config - create `src/router.tsx`:
+```tsx
+import { createRouter } from '@tanstack/react-router'
+import { routeTree } from './routeTree.gen'
+
+export function getRouter() {
+  const router = createRouter({
+    routeTree,
+    scrollRestoration: true,
+  })
+  return router
+}
+```
+
+**Dynamic params:**
+```tsx
+// Next.js
+export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params
+  return <div>My Post: {slug}</div>
+}
+
+// TanStack Start
+export const Route = createFileRoute('/app/posts/$slug')({ component: Page })
+function Page() {
+  const { slug } = Route.useParams()
+  return <div>My Post: {slug}</div>
+}
+```
+
+Catch-all params: `const { _splat } = Route.useParams()`
+Search params: `const { page, filter, sort } = Route.useSearch()`
+
+**Navigation / Links:**
+```tsx
+import Link from "next/link"          // remove
+import { Link } from "@tanstack/react-router"  // add
+
+// href → to
+<Link href="/dashboard">    // Next.js
+<Link to="/dashboard">      // TanStack Start
+```
+
+**Data fetching (server component async fetch → loader):**
+```tsx
+// Next.js
+export default async function Page() {
+  const data = await fetch('https://api.vercel.app/blog')
+  const posts = await data.json()
+  return <ul>{posts.map(p => <li key={p.id}>{p.title}</li>)}</ul>
+}
+
+// TanStack Start
+export const Route = createFileRoute('/')({
+  component: Page,
+  loader: async () => {
+    const res = await fetch('https://api.vercel.app/blog')
+    return res.json()
+  },
+})
+function Page() {
+  const posts = Route.useLoaderData()
+  return <ul>{posts.map(p => <li key={p.id}>{p.title}</li>)}</ul>
+}
+```
+
+**Server functions:**
+```tsx
+// Next.js
+'use server'
+export const create = async () => { return true }
+
+// TanStack Start
+import { createServerFn } from "@tanstack/react-start"
+export const create = createServerFn().handler(async () => { return true })
+```
+
+**API/server routes:**
+```tsx
+// Next.js (route.ts)
+export async function GET() { ... }
+
+// TanStack Start
+export const Route = createFileRoute('/api/hello')({
+  server: {
+    handlers: {
+      GET: async () => Response.json("Hello, World!")
+    }
+  }
+})
+```
+
+**Images:** Replace `next/image` with `@unpic/react` (near drop-in, `width`/`height` become numbers not strings).
+
+**Fonts:** Drop `next/font`. Install from Fontsource, configure via `globals.css`:
+```css
+@import '@fontsource-variable/dm-sans';
+@theme inline {
+  --font-sans: 'DM Sans Variable', sans-serif;
+}
+```
+
+**Key gotchas:**
+- `routeTree.gen.ts` is auto-generated by the Start plugin - TypeScript errors before first `vite dev` run are expected
+- `routesDirectory` defaults to `routes` (not `app`) - must explicitly set to `app` to preserve Next.js folder structure
+- CSS is imported as `?url` in the root route, not globally imported
+- `<Scripts />` and `<HeadContent />` must be explicitly placed in root layout (no implicit injection)
+- Next.js `metadata` export is replaced by the `head()` function on `createRootRoute`/`createFileRoute`
+
+---
+
+## Section 3 — Core / Routing / Execution
+
+### Routing (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/routing
+
+- TanStack Start is built on TanStack Router - all Router features are available.
+- File-based routing lives in `src/routes/`. The route tree is auto-generated into `src/routeTree.gen.ts` (do not edit manually).
+- Routes are defined via `createFileRoute()`. The path string is auto-written/managed by the framework as files are created or moved.
+- `src/router.tsx` must export a `getRouter()` function returning a **fresh** router instance each time.
+
+**File naming conventions:**
+
+| URL | Filename | Type |
+|-----|----------|------|
+| `/` | `src/routes/index.tsx` | Index |
+| `/about` | `src/routes/about.tsx` | Static |
+| `/posts/` | `src/routes/posts/index.tsx` | Index |
+| `/posts/:postId` | `src/routes/posts/$postId.tsx` | Dynamic |
+| `/rest/*` | `src/routes/rest/$.tsx` | Wildcard |
+
+**Required root route (`src/routes/__root.tsx`)** - renders the full document shell:
+
+```tsx
+import { Outlet, createRootRoute, HeadContent, Scripts } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
+
+export const Route = createRootRoute({
+  head: () => ({
+    meta: [
+      { charSet: 'utf-8' },
+      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+      { title: 'TanStack Start Starter' },
+    ],
+  }),
+  component: RootComponent,
+})
+
+function RootComponent() {
+  return (
+    <RootDocument>
+      <Outlet />
+    </RootDocument>
+  )
+}
+
+function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
+  return (
+    <html>
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  )
+}
+```
+
+**Router config (`src/router.tsx`):**
+
+```tsx
+import { createRouter } from '@tanstack/react-router'
+import { routeTree } from './routeTree.gen'
+
+export function getRouter() {
+  const router = createRouter({ routeTree, scrollRestoration: true })
+  return router
+}
+```
+
+**Dynamic route:**
+
+```tsx
+import { createFileRoute } from '@tanstack/react-router'
+
+export const Route = createFileRoute('/posts/$postId')({
+  component: PostComponent,
+})
+```
+
+- `<HeadContent />` renders `<head>` meta/title. `<Scripts />` injects client JS. `<Outlet />` renders child routes.
+- `routeTree.gen.ts` contains TS utilities enabling full type-safety on route params and search params.
+
+vs Next.js 16: Next.js uses folder/file segments under `app/` with special files (`page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `route.ts`). TanStack Start uses flat filenames under `src/routes/` with `$param` for dynamic segments instead of `[param]`. The root HTML shell is managed explicitly in `__root.tsx` instead of Next.js's implicit `app/layout.tsx`. TanStack Router uses `createRootRoute`/`createFileRoute` with nested `<Outlet />` placement for layout composition.
+
+---
+
+### Execution Model (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/execution-model
+
+- **All code is isomorphic by default** - it runs in both server and client bundles unless explicitly restricted. This is the foundational mental model.
+- Route loaders execute on both server (during SSR) and client (during navigation). Never treat them as server-only.
+
+**Six APIs for controlling execution environment:**
+
+| API | Behavior |
+|-----|----------|
+| `createServerFn()` | RPC - callable from client, executes on server |
+| `createServerOnlyFn()` | Crashes if called in browser |
+| `createClientOnlyFn()` | Crashes if called server-side |
+| `<ClientOnly>` | Renders fallback during SSR |
+| `useHydrated()` | Returns `false` during SSR and first render, `true` after hydration |
+| `createIsomorphicFn()` | Different implementations per environment via `.server()` / `.client()` |
+
+**Server-only RPC (safe for DB/secrets):**
+
+```tsx
+const updateUser = createServerFn({ method: 'POST' })
+  .inputValidator((data: UserData) => data)
+  .handler(async ({ data }) => {
+    return await db.users.update(data)
+  })
+```
+
+**Server-only utility (crashes on client):**
+
+```tsx
+const getEnvVar = createServerOnlyFn(() => process.env.DATABASE_URL)
+```
+
+**Client-only function:**
+
+```tsx
+const saveToStorage = createClientOnlyFn((key: string, value: any) => {
+  localStorage.setItem(key, JSON.stringify(value))
+})
+```
+
+**Isomorphic with per-environment impl:**
+
+```tsx
+const getDeviceInfo = createIsomorphicFn()
+  .server(() => ({ type: 'server', platform: process.platform }))
+  .client(() => ({ type: 'client', userAgent: navigator.userAgent }))
+```
+
+**Hydration-safe rendering:**
+
+```tsx
+import { useHydrated } from '@tanstack/react-router'
+
+function TimeZoneDisplay() {
+  const hydrated = useHydrated()
+  const timeZone = hydrated
+    ? Intl.DateTimeFormat().resolvedOptions().timeZone
+    : 'UTC'
+  return <div>Your timezone: {timeZone}</div>
+}
+```
+
+**Critical anti-patterns:**
+
+```tsx
+// ❌ Loader is NOT server-only - secret leaks to client bundle
+export const Route = createFileRoute('/users')({
+  loader: () => {
+    const secret = process.env.SECRET
+    return fetch(`/api/users?key=${secret}`)
+  },
+})
+
+// ✅ Wrap in server function
+const getUsersSecurely = createServerFn().handler(() => {
+  const secret = process.env.SECRET
+  return fetch(`/api/users?key=${secret}`)
+})
+export const Route = createFileRoute('/users')({
+  loader: () => getUsersSecurely(),
+})
+```
+
+```tsx
+// ❌ Hydration mismatch
+function CurrentTime() {
+  return <div>{new Date().toLocaleString()}</div>
+}
+
+// ✅
+function CurrentTime() {
+  const [time, setTime] = useState<string>()
+  useEffect(() => { setTime(new Date().toLocaleString()) }, [])
+  return <div>{time || 'Loading...'}</div>
+}
+```
+
+- Avoid `typeof window === 'undefined'` checks when framework APIs exist. Prefer `createIsomorphicFn()`.
+- `useHydrated()` returns `false` on SSR AND on the first client render (before hydration completes).
+
+vs Next.js 16: Next.js uses RSC (`'use server'` / `'use client'` directives) to hard-split the module graph. Server Components are server-only by default. TanStack Start is isomorphic by default - you must explicitly opt code out of the client bundle. Route loaders in Next.js (`page.tsx` default async component) are always server-side; in TanStack Start they are isomorphic.
+
+---
+
+### Code Execution Patterns (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/code-execution-patterns
+
+- Practical companion to the Execution Model guide - shows the four control functions in use together.
+
+**All four imports:**
+
+```tsx
+import {
+  createServerFn,
+  createServerOnlyFn,
+  createClientOnlyFn,
+  createIsomorphicFn,
+} from '@tanstack/react-start'
+```
+
+**Combined usage example:**
+
+```tsx
+const getUsers = createServerFn().handler(async () => {
+  return await db.users.findMany()
+})
+
+const getSecret = createServerOnlyFn(() => process.env.API_SECRET)
+
+const saveToStorage = createClientOnlyFn((data: any) => {
+  localStorage.setItem('data', JSON.stringify(data))
+})
+
+const logger = createIsomorphicFn()
+  .server((msg) => console.log(`[SERVER]: ${msg}`))
+  .client((msg) => console.log(`[CLIENT]: ${msg}`))
+```
+
+**Progressive enhancement pattern - `<ClientOnly>` with fallback:**
+
+```tsx
+function SearchForm() {
+  const [query, setQuery] = useState('')
+  return (
+    <form action="/search" method="get">
+      <input name="q" value={query} onChange={(e) => setQuery(e.target.value)} />
+      <ClientOnly fallback={<button type="submit">Search</button>}>
+        <SearchButton onSearch={() => search(query)} />
+      </ClientOnly>
+    </form>
+  )
+}
+```
+
+**Environment-aware storage (isomorphic fs vs localStorage):**
+
+```tsx
+const storage = createIsomorphicFn()
+  .server((key: string) => {
+    const fs = require('node:fs')
+    return JSON.parse(fs.readFileSync('.cache', 'utf-8'))[key]
+  })
+  .client((key: string) => {
+    return JSON.parse(localStorage.getItem(key) || 'null')
+  })
+```
+
+**Secure env var access:**
+
+```tsx
+const apiKey = createServerOnlyFn(() => process.env.SECRET_KEY)
+```
+
+**Production checklist from the docs:**
+- Server code does not leak into client bundles
+- Environment variables are protected
+- Loaders execute isomorphically - no secrets in them
+- Client-only components have SSR fallbacks
+- Error boundaries are in place
+
+vs Next.js 16: Next.js `server-only` npm package + `'use server'` directive provide similar import-level enforcement. The `createServerFn()` RPC pattern is analogous to Next.js Server Actions. `<ClientOnly>` is analogous to dynamic import with `{ ssr: false }` in Next.js.
+
+---
+
+### Import Protection (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/import-protection
+
+- **Experimental feature.** Checks every import in source files at dev/build time to prevent environment-boundary crossings.
+- Works via file patterns (resolved paths) and specifier patterns (raw import strings).
+
+**Default denial rules:**
+
+| Environment | Blocked files | Blocked specifiers |
+|-------------|--------------|-------------------|
+| Client | `**/*.server.*` | `@tanstack/react-start/server` |
+| Server | `**/*.client.*` | _(none by default)_ |
+| Both | `**/node_modules/**` excluded from checks | |
+
+**Default behavior:**
+- Development: violations log a warning but continue with safe proxy mocks (behavior: `'mock'`)
+- Production build: violations cause build failure (behavior: `'error'`)
+
+**Explicit file markers** (use when filename convention isn't feasible):
+
+```ts
+import '@tanstack/react-start/server-only'
+// or
+import '@tanstack/react-start/client-only'
+```
+
+**Vite config customization:**
+
+```ts
+// vite.config.ts
+export default defineConfig({
+  plugins: [
+    tanstackStart({
+      importProtection: {
+        behavior: 'error',
+        client: {
+          specifiers: ['@prisma/client', 'bcrypt'],
+          files: ['**/db/**'],
+        },
+        server: {
+          specifiers: ['localforage'],
+        },
+      },
+    }),
+  ],
+})
+```
+
+**Disable entirely:**
+
+```ts
+importProtection: { enabled: false }
+```
+
+**Configuration options:**
+
+| Option | Purpose |
+|--------|---------|
+| `enabled` | Toggle on/off |
+| `behavior` | `'error'` or `'mock'` per violation mode |
+| `log` | `'once'` or `'always'` deduplication |
+| `include` / `exclude` | Scope files checked |
+| `ignoreImporters` | Skip violations from specific files |
+| `onViolation` | Custom callback to override verdicts |
+
+- Gotcha: dev-mode tree-shaking is incomplete - you may see false positives for imports that would be eliminated in a production build. Build-time violations are definitive.
+- When a violation occurs, the fix is to wrap code in `createServerFn()`, `createServerOnlyFn()`, or `createIsomorphicFn()`.
+
+vs Next.js 16: Next.js enforces boundaries via the `server-only` / `client-only` npm packages and `'use client'` / `'use server'` directives evaluated by the compiler. TanStack Start's import protection is a Vite plugin that provides similar enforcement but with glob/regex configurability, custom callbacks, and mock-mode for gentler dev-time feedback.
+
+---
+
+### Environment Variables (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/environment-variables
+
+- Vite-based: uses the `VITE_` prefix (not `NEXT_PUBLIC_`) for client-visible variables.
+- Server code accesses any variable via `process.env`; client code accesses only `VITE_`-prefixed vars via `import.meta.env`.
+- Accessing an unprefixed variable from client code returns `undefined` - this is intentional security, not a runtime error.
+
+**Access patterns:**
+
+```ts
+// Server function - any env var
+const dbUrl = createServerFn().handler(() => process.env.DATABASE_URL)
+
+// Client component - VITE_ only
+const analyticsId = import.meta.env.VITE_ANALYTICS_ID
+```
+
+**File loading hierarchy** (higher = higher priority):
+
+1. `.env.local` - local overrides, gitignore this
+2. `.env.production` / `.env.development` - environment-specific
+3. `.env` - defaults, commit to repo
+
+**TypeScript types (`src/env.d.ts`):**
+
+```ts
+interface ImportMetaEnv {
+  readonly VITE_API_URL: string
+  readonly VITE_APP_NAME: string
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv
+}
+
+declare namespace NodeJS {
+  interface ProcessEnv {
+    DATABASE_URL: string
+    API_SECRET: string
+  }
+}
+```
+
+**Runtime validation with Zod (recommended at app startup):**
+
+```ts
+import { z } from 'zod'
+
+const serverEnvSchema = z.object({
+  DATABASE_URL: z.string().url(),
+  API_SECRET: z.string().min(1),
+})
+
+export const serverEnv = serverEnvSchema.parse(process.env)
+```
+
+**`staticNodeEnv` config** - by default `process.env.NODE_ENV` is statically replaced at server build time for dead code elimination. Disable when promoting one build across multiple environments:
+
+```ts
+// vite.config.ts (TanStack Start Vite plugin option)
+server: {
+  build: {
+    staticNodeEnv: false,
+  },
+}
+```
+
+**Security rules:**
+- Never prefix secrets with `VITE_` - they will be inlined into the JS bundle sent to browsers.
+- Never put secrets in loaders (they are isomorphic and will end up in the client bundle).
+- Always validate required vars at startup to fail fast.
+
+vs Next.js 16: Next.js uses `NEXT_PUBLIC_` prefix and `process.env.NEXT_PUBLIC_X` syntax everywhere (both server and client). TanStack Start uses `VITE_` prefix and requires `import.meta.env.VITE_X` on the client. Both inline public vars at build time. Next.js load order includes `.env.$(NODE_ENV).local` as highest priority; TanStack Start's hierarchy is simpler.
+
+---
+
+## Section 4 — Server
+
+### Server Functions (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/server-functions
+
+- **What it is**: A `createServerFn()` wrapper that defines server-only logic callable from anywhere (loaders, components, other server functions, event handlers). Build process replaces server implementations with RPC stubs in client bundles.
+- **Default HTTP method**: GET; override with `{ method: 'POST' }`.
+- **Input validation**: Chain `.inputValidator()` - accepts a plain function, Zod schema, or any validator. Validated value is available as `data` in the handler.
+- **Handler receives**: `{ data, context, signal }` - context is populated by middleware.
+- **Calling from client**: Use `useServerFn(fn)` hook to get a stable reference safe for `useQuery`/event handlers.
+
+```tsx
+import { createServerFn } from '@tanstack/react-start'
+
+export const getServerTime = createServerFn().handler(async () => {
+  return new Date().toISOString()
+})
+
+const time = await getServerTime()
+```
+
+```tsx
+// With Zod validation
+import { z } from 'zod'
+
+export const createUser = createServerFn({ method: 'POST' })
+  .inputValidator(z.object({ name: z.string().min(1), age: z.number().min(0) }))
+  .handler(async ({ data }) => {
+    return `Created user: ${data.name}, age ${data.age}`
+  })
+```
+
+```tsx
+// Calling from a loader and a component
+export const Route = createFileRoute('/posts')({
+  loader: () => getServerPosts(),
+})
+
+function PostList() {
+  const getPosts = useServerFn(getServerPosts)
+  const { data } = useQuery({ queryKey: ['posts'], queryFn: () => getPosts() })
+}
+```
+
+- **Redirects**: `throw redirect({ to: '/login' })` from `@tanstack/react-router` - same package as Next.js `redirect()` but different import.
+- **Not found**: `throw notFound()` from `@tanstack/react-router`.
+- **Request context / response headers**:
+
+```tsx
+import {
+  getRequest,
+  getRequestHeader,
+  setResponseHeaders,
+  setResponseStatus,
+} from '@tanstack/react-start/server'
+
+export const getCachedData = createServerFn({ method: 'GET' }).handler(async () => {
+  const authHeader = getRequestHeader('Authorization')
+  setResponseHeaders(new Headers({ 'Cache-Control': 'public, max-age=300' }))
+  setResponseStatus(200)
+  return fetchData()
+})
+```
+
+- **FormData**: `.inputValidator` receives the raw `FormData`; validate and extract fields inside.
+- **File organization** (recommended pattern):
+  - `*.server.ts` - raw server helpers (DB queries, etc.)
+  - `*.functions.ts` - `createServerFn` wrappers that import from `.server.ts`
+  - `*.ts` - client-safe shared code
+  - Static imports from `.functions.ts` are safe in client components; dynamic imports can cause bundler issues.
+- **Custom function IDs** (for prod obfuscation): configure `serverFns.generateFunctionId` in `vite.config.ts`.
+
+vs Next.js 16: Next.js uses the `'use server'` directive (per-function or per-file) and `FormData`-based Server Actions called via `<form action={fn}>`. TanStack Start uses an explicit `createServerFn()` builder API with `.inputValidator()` and `.handler()` chaining; no implicit FormData convention. Next.js Server Actions only support `POST`; TanStack server functions support any method.
+
+---
+
+### Server Components (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/server-components
+
+- **Status**: Experimental. Requires `@vitejs/plugin-rsc`, React 19+, and Vite 7+.
+- **Setup**: Enable `rsc: true` in the TanStack Start Vite plugin and add the RSC plugin in `vite.config.ts`.
+- **Two patterns**:
+  - **Renderables** (`renderServerComponent(<El />)`) - returns a value inlinable directly into JSX, no slot support.
+  - **Composites** (`createCompositeComponent()`) - returns a component rendered via `<CompositeComponent src={...} />`, supports three slot types.
+- **Three slot types in Composites**:
+  - **Children slots** - pass client components as children; server cannot send data back through them.
+  - **Render props** - server passes data to client-rendered content via callback; args must be serializable (primitives, plain objects, arrays only).
+  - **Component props** - pass reusable client components that receive server-supplied data as props.
+- **Gotcha**: `React.Children.map()` and `cloneElement()` don't work on `props.children` in server components - use render props instead.
+- **Caching**: Keyed on route path + params. Control freshness with `staleTime`. For granular control, use TanStack Query with `structuralSharing: false`.
+- **Parallel loading**: `Promise.all()` for independent server components.
+- **Deferred loading**: Return a promise (don't await) - allows progressive rendering via `React.use()` + `<Suspense>`.
+- **Streaming**: Async generators enable incremental streaming of individual components.
+- **Error handling**: Route-level errors hit `errorComponent`. Component-level isolation requires deferred loading + `ErrorBoundary`.
+- **Limitation**: Custom serialization via TanStack Start's serialization features is not yet available; only primitives, dates, and React elements work.
+
+vs Next.js 16: Next.js RSC is stable and file-system based (any `async` component in `app/` is a server component by default). TanStack Start RSC is experimental and requires explicit `renderServerComponent()`/`createCompositeComponent()` calls - no implicit per-file convention.
+
+---
+
+### Static Server Functions (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/static-server-functions
+
+- **Status**: Experimental.
+- **What it is**: Server functions executed at build time (during prerendering) and cached as static JSON assets. Subsequent client calls fetch the cached JSON rather than hitting the server.
+- **How to enable**: Apply `staticFunctionMiddleware` from `@tanstack/start-static-server-functions` as the last middleware in the chain.
+
+```tsx
+import { createServerFn } from '@tanstack/react-start'
+import { staticFunctionMiddleware } from '@tanstack/start-static-server-functions'
+
+const myServerFn = createServerFn({ method: 'GET' })
+  .middleware([staticFunctionMiddleware])
+  .handler(async () => {
+    return 'Hello, world!'
+  })
+```
+
+- **Critical constraint**: `staticFunctionMiddleware` must be the **final** middleware applied.
+- **Build phase**: During prerendering, middleware runs the handler and caches result as a JSON file. Cache key = function ID + parameters/payload hash.
+- **Runtime phase**: Initial load serves prerendered HTML with embedded data. After client mount, data hydrates. Subsequent client-side calls fetch from the cached JSON file (no server invocation).
+
+vs Next.js 16: Closest analog is ISR (`revalidate` in route config) or the `"use cache"` directive with `cacheLife()`. Next.js build-time static data uses `generateStaticParams` + `fetch` with `{ cache: 'force-cache' }`. TanStack's approach is middleware-based and scoped to individual server function calls rather than route segments.
+
+---
+
+### Environment Functions (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/environment-functions
+
+- **What it is**: Three utilities to define functions that execute only in the correct runtime environment, with compile-time tree-shaking.
+
+**`createIsomorphicFn`** - single function with different implementations per environment:
+
+```tsx
+import { createIsomorphicFn } from '@tanstack/react-start'
+
+const getEnv = createIsomorphicFn()
+  .server(() => 'server')
+  .client(() => 'client')
+
+const env = getEnv()
+// On server: 'server'. On client: 'client'.
+```
+
+- Partial implementations are valid - the missing side is a no-op returning `undefined`.
+- No-op with no implementations: `createIsomorphicFn()` returns `undefined` on both sides.
+
+**`createServerOnlyFn`** - throws on the client:
+
+```tsx
+import { createServerOnlyFn } from '@tanstack/react-start'
+
+const foo = createServerOnlyFn(() => 'bar')
+// ✅ Server: returns "bar"
+// ❌ Client: throws "createServerOnlyFn() functions can only be called on the server!"
+```
+
+**`createClientOnlyFn`** - throws on the server:
+
+```tsx
+import { createClientOnlyFn } from '@tanstack/react-start'
+
+const foo = createClientOnlyFn(() => 'bar')
+// ✅ Client: returns "bar"
+// ❌ Server: throws "createClientOnlyFn() functions can only be called on the client!"
+```
+
+- **Tree-shaking**: `.client()` code is excluded from the server bundle; `.server()` code excluded from the client bundle. `createClientOnlyFn` on the server is replaced with a throwing stub, and vice versa.
+- **Use cases**: `createServerOnlyFn` for DB access, filesystem reads, secrets; `createClientOnlyFn` for browser APIs (`window`, `localStorage`).
+
+vs Next.js 16: Next.js uses `server-only` and `client-only` npm packages (import-time throw guards) and the `'use server'`/`'use client'` directives. TanStack's approach is function-scoped with explicit `.server()`/`.client()` method chaining and guaranteed compile-time tree-shaking.
+
+---
+
+### Middleware (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/middleware
+
+- **What it is**: Composable interceptors for server routes (all HTTP requests including SSR) and server functions. Used for auth, logging, CSP, observability, context injection, error handling.
+- **Two types**:
+  - **Request middleware** (default `createMiddleware()`) - applies to all server requests; only has `.server()` method.
+  - **Server function middleware** (`createMiddleware({ type: 'function' })`) - applies to server functions only; has `.client()`, `.server()`, and `.inputValidator()` methods.
+- **Key rule**: Server function middleware can depend on request middleware, but not vice versa.
+
+**Basic request middleware**:
+
+```tsx
+import { createMiddleware } from '@tanstack/react-start'
+
+const loggingMiddleware = createMiddleware().server(async ({ next, context, request }) => {
+  const result = await next()
+  return result
+})
+```
+
+**Server function middleware with input validation**:
+
+```tsx
+import { zodValidator } from '@tanstack/zod-adapter'
+import { z } from 'zod'
+
+const workspaceMiddleware = createMiddleware({ type: 'function' })
+  .inputValidator(zodValidator(z.object({ workspaceId: z.string() })))
+  .server(({ next, data }) => {
+    console.log('Workspace ID:', data.workspaceId)
+    return next()
+  })
+```
+
+**Attaching to a server function**:
+
+```tsx
+const fn = createServerFn()
+  .middleware([loggingMiddleware])
+  .handler(async () => { /* ... */ })
+```
+
+**Context passing via `next()`**:
+
+```tsx
+const awesomeMiddleware = createMiddleware({ type: 'function' }).server(({ next }) => {
+  return next({ context: { isAwesome: Math.random() > 0.5 } })
+})
+
+const loggingMiddleware = createMiddleware({ type: 'function' })
+  .middleware([awesomeMiddleware])
+  .server(async ({ next, context }) => {
+    console.log('Is awesome?', context.isAwesome) // typed
+    return next()
+  })
+```
+
+**Client-to-server context** (explicit opt-in via `sendContext` - not sent automatically):
+
+```tsx
+const requestLogger = createMiddleware({ type: 'function' })
+  .client(async ({ next, context }) => {
+    return next({ sendContext: { workspaceId: context.workspaceId } })
+  })
+  .server(async ({ next, context }) => {
+    console.log('Workspace ID:', context.workspaceId)
+    return next()
+  })
+```
+
+- **Gotcha**: Client context is NOT sent to server by default - must explicitly use `sendContext`. Validate `sendContext` values on the server (treat as untrusted input).
+
+**Server-to-client context** (via `sendContext` in server, accessed in client's `result.context`):
+
+```tsx
+const serverTimer = createMiddleware({ type: 'function' }).server(async ({ next }) => {
+  return next({ sendContext: { timeFromServer: new Date() } })
+})
+
+const requestLogger = createMiddleware({ type: 'function' })
+  .middleware([serverTimer])
+  .client(async ({ next }) => {
+    const result = await next()
+    console.log('Time from server:', result.context.timeFromServer)
+    return result
+  })
+```
+
+**Global middleware** (in `src/start.ts`):
+
+```tsx
+import { createStart } from '@tanstack/react-start'
+
+export const startInstance = createStart(() => ({
+  requestMiddleware: [myGlobalMiddleware],  // request middleware
+  functionMiddleware: [loggingMiddleware],  // server function middleware
+}))
+```
+
+**Custom headers from client middleware**:
+
+```tsx
+const authMiddleware = createMiddleware({ type: 'function' }).client(async ({ next }) => {
+  return next({ headers: { Authorization: `Bearer ${getToken()}` } })
+})
+```
+
+- **Call-site always wins** for `fetch` overrides - call-site `fetch` takes precedence over middleware `fetch`.
+
+**Middleware factories** (for parameterized auth):
+
+```tsx
+export function authorizationMiddleware(permissions: Permissions) {
+  return createMiddleware({ type: 'function' })
+    .middleware([authMiddleware])
+    .server(async ({ next, context }) => {
+      const granted = await auth.hasPermission(context.session, permissions)
+      if (!granted) throw new Error('Forbidden')
+      return next()
+    })
+}
+
+// Usage:
+const getClients = createServerFn()
+  .middleware([authorizationMiddleware({ client: ['read'] })])
+  .handler(async ({ context }) => { /* ... */ })
+```
+
+- **Middleware composition order**: dependencies declared in `.middleware([...])` execute first (depth-first), then the current middleware's `.server()` runs.
+
+vs Next.js 16: Next.js middleware is a single `middleware.ts` file at the project root (Edge runtime by default; Node.js available), uses `NextResponse.next()` to continue and `NextResponse.redirect()` to redirect. It only handles HTTP requests (no per-function granularity). TanStack Start splits concerns: request middleware for HTTP-level concerns, server function middleware for per-function logic with typed context, input validation, and client/server sides.
+
+---
+
+## Section 5 — Rendering & Routes
+
+### Error Boundaries (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/error-boundaries
+
+- TanStack Start uses **TanStack Router's route-level error handling** - no separate `error.tsx` file convention; errors are declared inline on the route object.
+- Set a global fallback via `defaultErrorComponent` on the router, or override per-route with `errorComponent`.
+- The built-in `ErrorComponent` provides basic UI; replace it with your own component accepting `ErrorComponentProps`.
+- The `reset()` function on `ErrorComponentProps` triggers a re-render of the route; use it after correcting underlying state.
+- Errors thrown in `beforeLoad` or `loader` are automatically caught by the nearest `errorComponent` up the route tree.
+
+```tsx
+// src/router.tsx
+import { createRouter, ErrorComponent } from '@tanstack/react-router'
+import { routeTree } from './routeTree.gen'
+
+export function getRouter() {
+  const router = createRouter({
+    routeTree,
+    defaultErrorComponent: ({ error, reset }) => (
+      <ErrorComponent error={error} />
+    ),
+  })
+  return router
+}
+```
+
+```tsx
+// src/routes/posts.$postId.tsx
+import { createFileRoute, ErrorComponent } from '@tanstack/react-router'
+import type { ErrorComponentProps } from '@tanstack/react-router'
+
+function PostError({ error, reset }: ErrorComponentProps) {
+  return <ErrorComponent error={error} />
+}
+
+export const Route = createFileRoute('/posts/$postId')({
+  component: PostComponent,
+  errorComponent: PostError,
+})
+```
+
+vs Next.js 16: Next.js uses a file convention (`error.tsx` per segment, `global-error.tsx` for root layout) plus `reset()` (re-renders without refetch). TanStack Start declares `errorComponent` inline on the route object.
+
+---
+
+### Server Routes (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/server-routes
+
+- Server routes are HTTP endpoints that live alongside client routes in `./src/routes`, using the same file-based routing as TanStack Router.
+- Unlike server functions (RPC calls), server routes handle raw HTTP requests and are suitable for webhooks, form submissions, REST-like APIs, and auth callbacks.
+- Defined via the `server.handlers` property on `createFileRoute`.
+
+**File naming → URL mapping:**
+- `routes/users.ts` → `/users`
+- `routes/users/$id.ts` → `/users/$id`
+- `routes/users/$id/posts/$postId.ts` → `/users/$id/posts/$postId`
+- `routes/file/$.ts` → wildcard, `_splat` param
+- `routes/users[.]json.ts` → `/users.json` (escaped dot)
+
+**Uniqueness rule**: `routes/users.ts`, `routes/users.index.ts`, and `routes/users/index.ts` all resolve to the same path - having more than one will error.
+
+```ts
+// routes/hello.ts
+import { createFileRoute } from '@tanstack/react-router'
+
+export const Route = createFileRoute('/hello')({
+  server: {
+    handlers: {
+      GET: async ({ request }) => {
+        return new Response('Hello, World!')
+      },
+    },
+  },
+})
+```
+
+- Supported HTTP methods: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`. Each handler receives `{ request, params, context }`.
+- A single `.tsx` file can export both `server.handlers` and a `component` - the server handlers are stripped from the client bundle.
+
+```tsx
+// routes/hello.tsx
+export const Route = createFileRoute('/hello')({
+  server: {
+    handlers: {
+      POST: async ({ request }) => {
+        const body = await request.json()
+        return new Response(JSON.stringify({ message: `Hello, ${body.name}!` }))
+      },
+    },
+  },
+  component: HelloComponent,
+})
+```
+
+**Middleware** - two levels:
+
+```ts
+// Route-level (all handlers)
+server: {
+  middleware: [authMiddleware, loggerMiddleware],
+  handlers: { GET: async ({ request }) => { /* ... */ } }
+}
+
+// Handler-specific
+handlers: ({ createHandlers }) =>
+  createHandlers({
+    POST: {
+      middleware: [validationMiddleware],
+      handler: async ({ request }) => { /* ... */ }
+    },
+  })
+```
+
+- Use `Response.json(data)` helper (preferred) or `new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json' } })`.
+- Always `await request.json()` - it returns a Promise.
+- Wildcard param is `_splat`, not a named segment.
+
+vs Next.js 16: Next.js uses separate `app/api/route.ts` files with named HTTP method exports (`GET`, `POST`, etc.) at the top level. TanStack Start colocates server handlers with client routes in a single file using `server.handlers`. Next.js Route Handlers support `revalidate` segment config for caching; TanStack Start uses standard `Cache-Control` headers.
+
+---
+
+### Hydration Errors (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/hydration-errors
+
+- Hydration errors occur when server-rendered HTML differs from the first client render. TanStack Start documents 5 strategies.
+
+**Common causes:**
+- `Intl` APIs (locale/timezone differ between server and client)
+- `Date.now()` or other dynamic values
+- Random identifiers without seeds
+- Responsive design logic differing server vs. client
+- Feature flags and user preferences
+
+**Strategy 1 - Synchronize server and client**: Pick a deterministic locale/timezone on the server (via cookie first, then `Accept-Language` header) and replicate client-side. Compute once in middleware, pass as context.
+
+```tsx
+const localeTzMiddleware = createMiddleware().server(async ({ next }) => {
+  const header = getRequestHeader('accept-language')
+  const headerLocale = header?.split(',')[0] || 'en-US'
+  const cookieLocale = getCookie('locale')
+  const locale = cookieLocale || headerLocale
+  const timeZone = cookieTz || 'UTC'
+  setCookie('locale', locale, { path: '/', maxAge: 60 * 60 * 24 * 365 })
+  return next({ context: { locale, timeZone } })
+})
+```
+
+**Strategy 2 - Client-provided environment**: Set timezone cookie on first visit via `useEffect`; server defaults to UTC until cookie is present.
+
+```tsx
+function SetTimeZoneCookie() {
+  React.useEffect(() => {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
+    document.cookie = `tz=${tz}; path=/; max-age=31536000`
+  }, [])
+  return null
+}
+```
+
+**Strategy 3 - Client-only rendering**: Wrap unstable components with `<ClientOnly>`.
+
+```tsx
+<ClientOnly fallback={<span>—</span>}>
+  <RelativeTime ts={someTs} />
+</ClientOnly>
+```
+
+**Strategy 4 - Selective SSR**: Disable SSR for the route entirely (`ssr: 'data-only'` or `ssr: false`).
+
+```tsx
+export const Route = createFileRoute('/unstable')({
+  ssr: 'data-only',
+  component: () => <ExpensiveViz />,
+})
+```
+
+**Strategy 5 - suppressHydrationWarning**: Use sparingly, only for small isolated nodes.
+
+```tsx
+<time suppressHydrationWarning>{new Date().toLocaleString()}</time>
+```
+
+- Priority recommendation: cookies > `Accept-Language` header > `suppressHydrationWarning` (last resort).
+
+vs Next.js 16: Next.js offers the same `suppressHydrationWarning` prop but does not document a `ClientOnly` helper or middleware-based locale sync pattern in its core docs. The selective SSR concept doesn't exist in Next.js (every page SSRs unless you use `output: 'export'`).
+
+---
+
+### Selective SSR (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/selective-ssr
+
+- By default, all routes matching the initial request are SSR'd: `beforeLoad` and `loader` run server-side, components render server-side, and the result hydrates on the client.
+- Selective SSR lets you opt individual routes (or subtrees) out of this, per-route via the `ssr` property.
+
+**Three modes:**
+
+| `ssr` value | `beforeLoad` | `loader` | Component render |
+|---|---|---|---|
+| `true` (default) | server | server | server |
+| `'data-only'` | server | server | client only |
+| `false` | client only | client only | client only |
+
+- Use `ssr: false` when `beforeLoad`/`loader` need browser APIs like `localStorage` or `canvas`.
+- Use `ssr: 'data-only'` to keep server data fetching but skip server HTML render (avoids hydration mismatches for complex client-only UI while retaining fast data).
+
+**Dynamic/runtime configuration:**
+
+```tsx
+ssr: ({ params, search }) => {
+  if (params.status === 'success' && params.value.docType === 'sheet') {
+    return false
+  }
+  if (search.status === 'success' && search.value.details) {
+    return 'data-only'
+  }
+}
+```
+
+- This function runs **only on the server** during the initial request and is stripped from client bundles.
+- Child routes **inherit** parent SSR config but can only become **more restrictive** (`true` → `data-only` → `false`); a child cannot opt back into more SSR than its parent.
+- Caveat: even with SSR disabled on the root component, the `<html>` shell still needs server rendering via the `shellComponent` property.
+
+vs Next.js 16: Next.js has no per-route SSR opt-out mechanism in the App Router - every page is either a Server Component (SSR) or uses `'use client'` which still hydrates server HTML. The closest Next.js equivalent is `output: 'export'` which disables SSR globally.
+
+---
+
+### SPA Mode (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/spa-mode
+
+- SPA mode ships a static HTML "shell" with no SSR. The router's pending fallback renders where matched routes would appear until JS hydrates.
+- Critically: **no SSR does not mean no server features** - server functions and server routes still work in SPA mode; only the initial HTML render is skipped.
+
+**Trade-offs:**
+- Easier/cheaper deployment (static CDN)
+- Longer time-to-content (all JS must download and execute first)
+- SEO: robots/crawlers may have harder time indexing
+
+**Enable:**
+
+```tsx
+// vite.config.ts
+export default defineConfig({
+  plugins: [
+    tanstackStart({
+      spa: {
+        enabled: true,
+      },
+    }),
+  ],
+})
+```
+
+**Shell mask path** (serve shell for a path prefix):
+
+```tsx
+tanstackStart({
+  spa: {
+    maskPath: '/app',
+  },
+})
+```
+
+**Prerender options:**
+
+```tsx
+tanstackStart({
+  spa: {
+    prerender: {
+      outputPath: '/custom-shell',
+      crawlLinks: true,
+      retryCount: 3,
+    },
+  },
+})
+```
+
+Defaults: `outputPath: /_shell.html`, `crawlLinks: false`, `retryCount: 0`.
+
+**Deployment redirect rules** (e.g. Netlify `_redirects`):
+
+```
+# Without server functions/routes:
+/* /_shell.html 200
+
+# With server functions/routes:
+/_serverFn/* /_serverFn/:splat 200
+/api/* /api/:splat 200
+/* /_shell.html 200
+```
+
+- Root route loaders still execute (used for shell dynamic data like auth state).
+- `useRouter().isShell()` returns `true` during the shell render, `false` after navigation. Unguarded use can cause style flashes.
+
+vs Next.js 16: Next.js `output: 'export'` is the equivalent, but it disables server functions entirely. TanStack Start's SPA mode is more capable: static HTML shell + live server endpoints.
+
+---
+
+### Static Prerendering (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/static-prerendering
+
+- Generates static HTML files at build time for routes that don't require server rendering at request time. Enables deployment to static CDNs.
+- Configured in `vite.config.ts` via the `tanstackStart` plugin.
+
+**Key config options:**
+
+| Option | Default | Description |
+|---|---|---|
+| `enabled` | `false` | Toggle on/off |
+| `autoSubfolderIndex` | `true` | Output `/page/index.html` vs `/page.html` |
+| `autoStaticPathsDiscovery` | `true` | Auto-find static routes |
+| `concurrency` | `14` | Parallel render jobs |
+| `crawlLinks` | - | Extract links from HTML and prerender them |
+| `filter` | - | Exclude specific paths |
+| `retryCount` | `2` | Failure retries |
+| `retryDelay` | `1000` | Ms between retries |
+| `maxRedirects` | `5` | Max redirects to follow |
+| `failOnError` | `true` | Halt build on render error |
+| `onSuccess` | - | Callback after successful page render |
+
+**Per-page output path override:**
+
+```ts
+pages: [
+  {
+    path: '/my-page',
+    prerender: { enabled: true, outputPath: '/my-page/index.html' },
+  },
+]
+```
+
+**Auto-discovery exclusions** (not prerendered automatically):
+- Routes with path params (e.g. `/users/$userId`)
+- Layout routes (underscore-prefixed)
+- Routes without components (e.g. API routes)
+
+Dynamic routes can still be prerendered if they are linked from other pages when `crawlLinks` is enabled.
+
+vs Next.js 16: Next.js uses `generateStaticParams()` exported from page files to enumerate dynamic routes for SSG, and `output: 'export'` for full static export. TanStack Start uses `crawlLinks` for link-discovery and explicit `pages` config for dynamic paths.
+
+---
+
+### Incremental Static Regeneration (ISR) (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/incremental-static-regeneration
+
+- TanStack Start's ISR is **not a framework primitive** - it uses standard HTTP `Cache-Control` headers consumed by any CDN, rather than a framework-specific revalidation mechanism.
+- Build-time static prerendering + CDN caching + background revalidation = ISR-like behavior.
+
+**Time-based revalidation via Cache-Control:**
+
+```tsx
+headers: () => ({
+  'Cache-Control': 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400'
+})
+```
+
+- `max-age`: browser cache duration
+- `s-maxage`: CDN cache duration (overrides `max-age` at edge)
+- `stale-while-revalidate`: how long to serve stale content while fetching fresh in background
+
+**Client-side cache (TanStack Router):**
+
+```tsx
+staleTime: 60_000,   // Data fresh for 60s client-side
+gcTime: 5 * 60_000   // Retained in memory for 5 min
+```
+
+**On-demand revalidation**: Trigger CDN cache purge via CDN APIs (e.g. Cloudflare Cache Purge API) from a POST endpoint with an auth token. No built-in `revalidatePath`/`revalidateTag` equivalent.
+
+**Platform-specific notes:**
+- Cloudflare: respects standard headers; also supports `CDN-Cache-Control` for finer control
+- Netlify: `Cache-Control` + `_headers` config files
+- Vercel: Edge Network uses `s-maxage` + `stale-while-revalidate`
+
+**Gotchas:**
+- User-specific pages must use `private` cache directives, which bypasses CDN caching entirely.
+- No built-in tag-based invalidation - on-demand invalidation requires CDN provider API integration.
+
+vs Next.js 16: Next.js ISR is a first-class feature - export `const revalidate = 60` from any page/layout/route-handler, use `revalidatePath()` or `revalidateTag()` for on-demand invalidation, and use `unstable_cache` with `tags`. All of this is framework-managed. TanStack Start puts this responsibility on the developer and CDN.
+
+---
+
+## Section 6 — Entry Points & Hosting
+
+### Server Entry Point (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/server-entry-point
+
+- **What it is**: Optional file at `src/server.ts` that handles SSR, server routes, and server function requests. Exposes a WinterCG-compatible `fetch` handler interface.
+- **Default**: If omitted, TanStack Start auto-provides the default below. No file required.
+- **Required interface**: must export a `{ fetch(req: Request): Response | Promise<Response> }` default export.
+- **Default implementation** (what Start uses internally if you skip the file):
+
+```tsx
+import handler, { createServerEntry } from '@tanstack/react-start/server-entry'
+
+export default createServerEntry({
+  fetch(request) {
+    return handler.fetch(request)
+  },
+})
+```
+
+- **Custom handler** (replace the stream handler):
+
+```tsx
+import {
+  createStartHandler,
+  defaultStreamHandler,
+  defineHandlerCallback,
+} from '@tanstack/react-start/server'
+import { createServerEntry } from '@tanstack/react-start/server-entry'
+
+const customHandler = defineHandlerCallback((ctx) => {
+  return defaultStreamHandler(ctx)
+})
+
+const fetch = createStartHandler(customHandler)
+
+export default createServerEntry({ fetch })
+```
+
+- **Request context** (typed, passed to all server functions/middleware):
+
+```tsx
+import handler, { createServerEntry } from '@tanstack/react-start/server-entry'
+
+type MyRequestContext = { hello: string; foo: number }
+
+declare module '@tanstack/react-start' {
+  interface Register {
+    server: { requestContext: MyRequestContext }
+  }
+}
+
+export default createServerEntry({
+  async fetch(request) {
+    return handler.fetch(request, { context: { hello: 'world', foo: 123 } })
+  },
+})
+```
+
+- **Use cases**: auth injection, DB connection setup, request logging, custom error handling.
+- **Cloudflare Workers**: extend via `wrangler.jsonc` for queues, Durable Objects, scheduled events.
+
+vs Next.js 16: Next has no explicit server entry point - the framework owns the request lifecycle entirely. TanStack Start exposes a raw WinterCG `fetch` handler, giving you full middleware-level control at the server boundary.
+
+---
+
+### CDN Asset URLs (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/cdn-asset-urls
+
+- **What it is**: Experimental `transformAssets` option on `createStartHandler` that rewrites JS/CSS asset URLs at runtime - for when CDN origin is only known at deploy time (env var), not build time.
+- **What it rewrites**: `<link rel="modulepreload">`, `<link rel="stylesheet">`, client entry `<script>`. Does NOT touch assets imported directly in components (e.g. `import logo from './logo.svg'`).
+- **Vite `base` must be `''`** (empty string, not `'/'`) to make client-side navigation chunks resolve from CDN rather than app server origin:
+
+```ts
+// vite.config.ts
+export default defineConfig({
+  base: '',
+  // ...plugins
+})
+```
+
+| `base` setting | SSR asset source | Client-side navigation chunks |
+|---|---|---|
+| `'/'` (default) | CDN via `transformAssets` | App server |
+| `''` | CDN via `transformAssets` | CDN (relative to entry) |
+
+**String prefix** (simplest - deploy-time env var):
+```tsx
+const handler = createStartHandler({
+  handler: defaultStreamHandler,
+  transformAssets: process.env.CDN_ORIGIN || '',
+})
+```
+
+**Object shorthand** (prefix + crossOrigin):
+```tsx
+transformAssets: {
+  prefix: process.env.CDN_ORIGIN || '',
+  crossOrigin: 'anonymous',
+}
+```
+
+**Per-kind crossOrigin**:
+```tsx
+transformAssets: {
+  prefix: 'https://cdn.example.com',
+  crossOrigin: {
+    modulepreload: 'anonymous',
+    stylesheet: 'use-credentials',
+  },
+}
+```
+
+**Callback** (full control, per asset):
+```tsx
+transformAssets: ({ kind, url }) => {
+  const href = `https://cdn.example.com${url}`
+  if (kind === 'modulepreload') return { href, crossOrigin: 'anonymous' }
+  return { href }
+}
+```
+
+**Per-request geo-routing** (`cache: false`):
+```tsx
+transformAssets: {
+  transform: ({ kind, url }) => {
+    const region = getRequest().headers.get('x-region') || 'us'
+    const cdnBase = region === 'eu' ? 'https://cdn-eu.example.com' : 'https://cdn-us.example.com'
+    return { href: `${cdnBase}${url}` }
+  },
+  cache: false,
+}
+```
+
+**Caching behavior**:
+- Default: `cache: true` - transform runs once on first request, result cached for process lifetime.
+- `cache: false` - deep-clones manifest and re-transforms every request. Use only for per-request data.
+- `warmup: true` - pre-warms cache on server startup (prod only, no-op in dev, no-op when `cache: false`).
+- Dev mode (`TSS_DEV_SERVER`): caching always skipped regardless of `cache` setting.
+
+**`HeadContent` crossOrigin** (client-side override):
+```tsx
+<HeadContent assetCrossOrigin="anonymous" />
+```
+If both `transformAssets` and `assetCrossOrigin` set crossOrigin, `assetCrossOrigin` wins.
+
+**For component-imported assets** (not covered by `transformAssets`), use Vite's `experimental.renderBuiltUrl`:
+```ts
+experimental: {
+  renderBuiltUrl(filename, { hostType }) {
+    if (hostType === 'js') return { relative: true }
+    return `https://cdn.example.com/${filename}`
+  },
+}
+```
+
+- **Deprecation**: `transformAssetUrls` (old name) still works but is deprecated - shows dev warning; delegates to `transformAssets`.
+
+vs Next.js 16: Next.js uses `assetPrefix` in `next.config.js` (also build-time evaluable via a function returning a string), and `crossOrigin` in the config. TanStack Start's `transformAssets` is more flexible - it's runtime-evaluated per-request with full callback support and explicit caching semantics.
+
+---
+
+### Client Entry Point (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/client-entry-point
+
+- **What it is**: Optional file at `src/client.tsx` where client-side hydration is wired up using React's `hydrateRoot`.
+- **Default**: If omitted, TanStack Start provides the default below automatically.
+- **Default implementation**:
+
+```tsx
+// src/client.tsx
+import { StartClient } from '@tanstack/react-start/client'
+import { StrictMode } from 'react'
+import { hydrateRoot } from 'react-dom/client'
+
+hydrateRoot(
+  document,
+  <StrictMode>
+    <StartClient />
+  </StrictMode>,
+)
+```
+
+- **`StartClient`**: the root component that bootstraps TanStack Router's client-side routing on top of the server-rendered HTML.
+- **Customization use cases**:
+  - Wrap with error boundaries for client-side error recovery.
+  - Conditionally apply `StrictMode` only in dev (`import.meta.env.DEV`).
+  - Add global providers (analytics, feature flags, etc.) around `StartClient`.
+- **Gotcha**: hydration must target `document` (not a sub-element) since TanStack Start renders the full HTML document on the server including `<html>`, `<head>`, `<body>`.
+
+vs Next.js 16: Next.js has no user-facing client entry point - hydration is fully internal. TanStack Start exposes this as an opt-in override, enabling custom hydration strategies and provider wrapping without framework patching.
+
+---
+
+### Hosting (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/hosting
+
+- **Architecture**: TanStack Start is platform-agnostic. Deployment target is selected via Vite plugin configuration (no framework-level lock-in).
+- **Official partners**: Cloudflare, Netlify, Railway.
+
+#### Cloudflare Workers
+
+```bash
+pnpm add -D @cloudflare/vite-plugin wrangler
+npx wrangler login
+```
+
+```ts
+// vite.config.ts
+import { cloudflare } from '@cloudflare/vite-plugin'
+import { tanstackStart } from '@tanstack/react-start/plugin/vite'
+import viteReact from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [
+    cloudflare({ viteEnvironment: { name: 'ssr' } }),
+    tanstackStart(),
+    viteReact(),
+  ],
+})
+```
+
+```jsonc
+// wrangler.jsonc
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tanstack-start-app",
+  "compatibility_date": "2025-09-02",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "@tanstack/react-start/server-entry"
+}
+```
+
+Deploy: `npm run build && wrangler deploy`
+
+#### Netlify
+
+```bash
+npm install --save-dev @netlify/vite-plugin-tanstack-start
+```
+
+```ts
+// vite.config.ts
+import netlify from '@netlify/vite-plugin-tanstack-start'
+import { tanstackStart } from '@tanstack/react-start/plugin/vite'
+import viteReact from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [tanstackStart(), netlify(), viteReact()],
+})
+```
+
+```toml
+# netlify.toml (optional)
+[build]
+  command = "vite build"
+  publish = "dist/client"
+[dev]
+  command = "vite dev"
+  port = 3000
+```
+
+Deploy: `npx netlify deploy`
+
+#### Railway
+
+Uses Nitro deployment path (see below). Connect repo to railway.com for automatic deploys.
+
+#### Nitro (also used for Node.js / Vercel / Railway)
+
+```bash
+npm install nitro
+```
+
+```ts
+// vite.config.ts
+import { nitro } from 'nitro/vite'
+import { tanstackStart } from '@tanstack/react-start/plugin/vite'
+import viteReact from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [tanstackStart(), nitro(), viteReact()],
+})
+```
+
+#### Bun (requires React 19+)
+
+```bash
+bun install react@19 react-dom@19
+```
+
+```ts
+// vite.config.ts - use nitro with bun preset
+export default defineConfig({
+  plugins: [tanstackStart(), nitro({ preset: 'bun' }), viteReact()],
+})
+```
+
+Server env vars:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `PORT` | `3000` | Server port |
+| `ASSET_PRELOAD_MAX_SIZE` | `5242880` (5MB) | Memory preload limit |
+| `ASSET_PRELOAD_ENABLE_ETAG` | `true` | ETag support |
+| `ASSET_PRELOAD_ENABLE_GZIP` | `true` | Compression |
+
+#### Node.js / Docker
+
+```json
+{
+  "scripts": {
+    "build": "vite build",
+    "start": "node .output/server/index.mjs"
+  }
+}
+```
+
+#### Appwrite Sites
+
+Supported via adapter (no additional details in docs).
+
+vs Next.js 16: Next.js defaults to Vercel-optimized output with first-party Vercel infra integration; adapters are provided by third parties. TanStack Start is explicitly platform-agnostic - Cloudflare and Netlify are official first-party partners, Vercel is supported via Nitro preset. Next.js uses `next.config.js` `output` field (`standalone`, `export`) or adapter API for platform targeting; TanStack Start uses Vite plugin composition at `vite.config.ts`.
+
+---
+
+## Section 7 — Auth, Data, Observability
+
+### Authentication Overview (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/authentication
+
+**Providers / libraries mentioned**
+- Hosted: Clerk, WorkOS, Better Auth, Auth.js
+- DIY: roll your own with `useSession` + `createServerFn` (full control, no vendor lock-in)
+
+**Core patterns**
+
+- Auth logic lives in `createServerFn` (server-only, POST for mutations, GET for reads)
+- Sessions via `useSession` from `@tanstack/react-start/server` — HTTP-only cookie, encrypted with `SESSION_SECRET` (min 32 chars)
+- Route protection via `beforeLoad` on a pathless layout route (`/_authed.tsx`)
+- Auth context shared client-side via React Context + `useServerFn`
+
+**Session setup**
+
+```tsx
+// utils/session.ts
+import { useSession } from '@tanstack/react-start/server'
+
+type SessionData = { userId?: string; email?: string; role?: string }
+
+export function useAppSession() {
+  return useSession<SessionData>({
+    name: 'app-session',
+    password: process.env.SESSION_SECRET!,
+    cookie: {
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      httpOnly: true,
+    },
+  })
+}
+```
+
+**Server functions for login / logout**
+
+```tsx
+import { createServerFn } from '@tanstack/react-start'
+import { redirect } from '@tanstack/react-router'
+
+export const loginFn = createServerFn({ method: 'POST' })
+  .inputValidator((data: { email: string; password: string }) => data)
+  .handler(async ({ data }) => {
+    const user = await authenticateUser(data.email, data.password)
+    if (!user) return { error: 'Invalid credentials' }
+    const session = await useAppSession()
+    await session.update({ userId: user.id, email: user.email })
+    throw redirect({ to: '/dashboard' })
+  })
+
+export const logoutFn = createServerFn({ method: 'POST' }).handler(async () => {
+  const session = await useAppSession()
+  await session.clear()
+  throw redirect({ to: '/' })
+})
+
+export const getCurrentUserFn = createServerFn({ method: 'GET' }).handler(async () => {
+  const session = await useAppSession()
+  if (!session.data.userId) return null
+  return getUserById(session.data.userId)
+})
+```
+
+**Route protection with `beforeLoad`**
+
+```tsx
+// routes/_authed.tsx
+import { createFileRoute, redirect } from '@tanstack/react-router'
+import { getCurrentUserFn } from '../server/auth'
+
+export const Route = createFileRoute('/_authed')({
+  beforeLoad: async ({ location }) => {
+    const user = await getCurrentUserFn()
+    if (!user) {
+      throw redirect({ to: '/login', search: { redirect: location.href } })
+    }
+    return { user }
+  },
+})
+```
+
+```tsx
+// routes/_authed/dashboard.tsx
+export const Route = createFileRoute('/_authed/dashboard')({
+  component: DashboardComponent,
+})
+
+function DashboardComponent() {
+  const { user } = Route.useRouteContext()
+  return <div>Welcome, {user.email}!</div>
+}
+```
+
+**Auth context (client-side sharing)**
+
+```tsx
+// contexts/auth.tsx
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const { data: user, isLoading, refetch } = useServerFn(getCurrentUserFn)
+  return (
+    <AuthContext.Provider value={{ user, isLoading, refetch }}>
+      {children}
+    </AuthContext.Provider>
+  )
+}
+```
+
+**Security practices**
+- bcrypt with salt rounds of 12 for passwords
+- Rate limiting to prevent brute force
+- Zod input validation on all server functions
+- `secure: process.env.NODE_ENV === 'production'` on cookies
+
+**Additional patterns covered**
+- Role-based access control with permission hierarchies
+- OAuth with CSRF protection via session state
+- Password reset with token expiration
+- "Remember me" extending session duration
+- GitHub examples exist for Prisma integration and Supabase integration
+
+**Clerk-specific note** — guide lists Clerk as recommended hosted solution but provides no Clerk-specific code. For Clerk + TSS integration consult Clerk's own TSS docs separately.
+
+vs Next.js 16: Next.js gates routes via `middleware.ts` (runs before render on every request). TSS uses `beforeLoad` in a pathless layout route (`/_authed.tsx`) which runs during the router's load phase, server-side. Both redirect unauthenticated users; the TSS approach is co-located with route files rather than a global middleware file. Next.js also recommends a DAL (`verifySession()` with React `cache()`) for per-component auth checks - TSS equivalent is `getCurrentUserFn` called in `beforeLoad` or directly in server functions.
+
+---
+
+### Databases (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/databases
+
+**Philosophy**
+- Framework is fully database-agnostic - "any database provider" works
+- All DB access goes through `createServerFn` or route loaders (never from client components directly)
+
+**Recommended / vetted partner providers**
+- **Neon** - fully managed serverless PostgreSQL, autoscaling, branching, connection pooling, point-in-time restore
+- **Convex** - serverless real-time database platform, transactional, automatic conflict resolution, declarative data modeling
+- **Prisma Postgres** - production-ready Postgres, edge-optimized, auto-scaling, unikernel isolation per instance
+
+**Integration pattern**
+
+```tsx
+import { createServerFn } from '@tanstack/react-start'
+
+const db = createMyDatabaseClient()
+
+export const getUser = createServerFn().handler(async ({ context }) => {
+  const user = await db.getUser(context.userId)
+  return user
+})
+```
+
+**Gotchas**
+- Comprehensive per-provider integration docs are listed as "forthcoming" - current guidance is through examples only
+- No ORM is mandated; Drizzle, Prisma, Kysely all work
+
+vs Next.js 16: Same pattern in principle: DB calls belong in Server Components / Server Actions. TSS makes the boundary explicit via `createServerFn` type boundaries (typed input/output); Next.js relies on the `'use server'` directive and `server-only` package conventions.
+
+---
+
+### Observability (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/observability
+
+**Primary partner: Sentry**
+
+```tsx
+// client (app.tsx)
+import * as Sentry from '@sentry/react'
+Sentry.init({
+  dsn: import.meta.env.VITE_SENTRY_DSN,
+  environment: import.meta.env.NODE_ENV,
+})
+
+// server functions
+import * as Sentry from '@sentry/node'
+const serverFn = createServerFn().handler(async () => {
+  try {
+    return await riskyOperation()
+  } catch (error) {
+    Sentry.captureException(error)
+    throw error
+  }
+})
+```
+
+**Alternative APM tools mentioned**
+- APM: DataDog, New Relic, Honeycomb
+- Error tracking: Bugsnag, Rollbar
+- Analytics/product: PostHog, Mixpanel
+
+**New Relic integration** - requires `newrelic.js` config file + initializing the agent as the first import in `server.tsx`; uses `defineHandlerCallback` to group transactions by route ID:
+
+```tsx
+// server.tsx
+import newrelic from 'newrelic'
+import { createStartHandler, defaultStreamHandler, defineHandlerCallback } from '@tanstack/react-start/server'
+
+const customHandler = defineHandlerCallback(async (ctx) => {
+  const matches = ctx.router?.state?.matches ?? []
+  const leaf = matches[matches.length - 1]
+  const routeId = leaf?.routeId ?? new URL(ctx.request.url).pathname
+  newrelic.setControllerName(routeId, ctx.request.method ?? 'GET')
+  newrelic.addCustomAttributes({ 'route.id': routeId, 'http.method': ctx.request.method })
+  return defaultStreamHandler(ctx)
+})
+```
+
+**OpenTelemetry** - experimental support via `@opentelemetry/sdk-node` NodeSDK with auto-instrumentations:
+
+```tsx
+// instrumentation.ts
+import { NodeSDK } from '@opentelemetry/sdk-node'
+import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node'
+const sdk = new NodeSDK({
+  resource: new Resource({ [SemanticResourceAttributes.SERVICE_NAME]: 'tanstack-start-app' }),
+  instrumentations: [getNodeAutoInstrumentations()],
+})
+sdk.start()
+```
+
+Wrap server functions manually with spans:
+
+```tsx
+const tracer = trace.getTracer('tanstack-start')
+
+const getUserWithTracing = createServerFn({ method: 'GET' })
+  .inputValidator((id: string) => id)
+  .handler(async ({ data: id }) => {
+    return tracer.startActiveSpan('get-user', async (span) => {
+      span.setAttributes({ 'user.id': id, operation: 'database.query' })
+      try {
+        const user = await db.users.findUnique({ where: { id } })
+        span.setStatus({ code: SpanStatusCode.OK })
+        return user
+      } catch (error) {
+        span.recordException(error)
+        span.setStatus({ code: SpanStatusCode.ERROR, message: error.message })
+        throw error
+      } finally { span.end() }
+    })
+  })
+```
+
+**Middleware observability** - `createMiddleware().server()` for request logging and debug headers:
+
+```tsx
+const requestLogger = createMiddleware().server(async ({ request, next }) => {
+  const start = Date.now()
+  const result = await next()
+  console.log(`${request.method} ${request.url} - ${result.response.status} (${Date.now() - start}ms)`)
+  return result
+})
+```
+
+**Built-in (no external dep) patterns**
+- Server function timing with `console` + try/catch
+- Health check routes exposing uptime, memory, DB connectivity
+- React error boundaries + server-side error handling
+- Metrics collector class for percentile/average aggregation
+- Debug response headers in dev (`X-Debug-Timestamp`, `X-Debug-Node-Version`, `X-Debug-Uptime`)
+- Environment-specific logging: console in dev, structured JSON in prod
+
+**Security / compliance**
+- Never log sensitive data (PII, credentials)
+- Structured logging formats
+- Log rotation
+- GDPR / CCPA compliance noted
+
+vs Next.js 16: Next.js has no built-in observability primitives; observability is added via `instrumentation.ts` (stable in Next.js 15) which uses the same OpenTelemetry `NodeSDK` approach. TSS uses the identical pattern but calls it "experimental" and additionally exposes `defineHandlerCallback` for per-route APM grouping (no Next.js equivalent).
+
+---
+
+## Section 8 — Misc Guides
+
+### Path Aliases (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/path-aliases
+
+- Not configured by default; requires manual `tsconfig.json` + Vite setup.
+- Convention: map `~/*` to `./src/*`.
+
+**`tsconfig.json`**
+```json
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "~/*": ["./src/*"]
+    }
+  }
+}
+```
+
+**Vite 8+ (native — no plugin needed)**
+```ts
+// vite.config.ts
+export default defineConfig({
+  resolve: {
+    tsconfigPaths: true,
+  },
+})
+```
+
+**Vite ≤7 — install plugin first**
+```sh
+npm install -D vite-tsconfig-paths
+```
+```ts
+// vite.config.ts
+import viteTsConfigPaths from 'vite-tsconfig-paths'
+
+export default defineConfig({
+  plugins: [
+    viteTsConfigPaths({ projects: ['./tsconfig.json'] }),
+  ],
+})
+```
+
+**Usage**
+```ts
+import { Input } from '~/components/ui/input'
+// instead of ../../../components/ui/input
+```
+
+- Gotcha: `vite-tsconfig-paths` requires `projects` array pointing at the correct tsconfig; matters in monorepos.
+
+vs Next.js 16: Next.js reads `tsconfig.json` `paths` natively via its webpack/turbopack layer — no extra config needed. TanStack Start requires the Vite resolver to be explicitly wired.
+
+---
+
+### Tailwind CSS Integration (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/tailwind-integration
+
+- Tailwind v4 is recommended (Vite-native plugin); v3 is supported as legacy.
+
+**Tailwind v4**
+
+```sh
+npm install tailwindcss @tailwindcss/vite
+```
+
+```ts
+// vite.config.ts
+import { defineConfig } from 'vite'
+import tsConfigPaths from 'vite-tsconfig-paths'
+import { tanstackStart } from '@tanstack/react-start/plugin/vite'
+import tailwindcss from '@tailwindcss/vite'
+import viteReact from '@vitejs/plugin-react'
+
+export default defineConfig({
+  server: { port: 3000 },
+  plugins: [tsConfigPaths(), tanstackStart(), viteReact(), tailwindcss()],
+})
+```
+
+```css
+/* src/styles/app.css */
+@import 'tailwindcss' source('../');
+```
+
+```tsx
+// src/routes/__root.tsx
+/// <reference types="vite/client" />
+import appCss from '../styles/app.css?url'
+
+export const Route = createRootRoute({
+  head: () => ({
+    links: [{ rel: 'stylesheet', href: appCss }],
+  }),
+  component: RootComponent,
+})
+```
+
+- Gotcha: the `/// <reference types="vite/client" />` triple-slash directive is required at the top of `__root.tsx` for TypeScript to understand the `?url` import.
+- CSS is injected via the route's `head.links`, not a global `_app.tsx` or `layout.tsx` — this is the TanStack Start pattern for all global CSS.
+
+**Tailwind v3 (legacy)**
+```sh
+npm install -D tailwindcss@3 postcss autoprefixer
+npx tailwindcss init -p
+```
+```js
+// tailwind.config.js
+export default {
+  content: ['./src/**/*.{js,ts,jsx,tsx}'],
+  theme: { extend: {} },
+  plugins: [],
+}
+```
+```css
+/* src/styles/app.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+```
+
+CSS import in `__root.tsx` uses the same `?url` pattern as v4.
+
+vs Next.js 16: Next.js uses `@tailwindcss/postcss` (v4) or PostCSS config (v3) and imports CSS in `app/layout.tsx` as a regular import — no `?url` query or head links needed.
+
+---
+
+### Rendering Markdown (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/rendering-markdown
+
+**Two approaches:**
+- **Static (build-time):** `content-collections` — type-safe, fast at runtime, requires rebuild on content changes.
+- **Dynamic (runtime):** fetch raw markdown via a server function (e.g., from GitHub), process on request.
+
+**Core processing stack**
+```sh
+npm install unified remark-parse remark-gfm remark-rehype rehype-raw rehype-slug \
+  rehype-autolink-headings rehype-stringify shiki html-react-parser gray-matter
+```
+
+Key utility — `src/utils/markdown.ts`:
+```ts
+export async function renderMarkdown(content: string): Promise<MarkdownResult> {
+  const result = await unified()
+    .use(remarkParse)
+    .use(remarkGfm)
+    .use(remarkRehype, { allowDangerousHtml: true })
+    .use(rehypeRaw)
+    .use(rehypeSlug)
+    .use(rehypeAutolinkHeadings, { behavior: 'wrap', properties: { className: ['anchor'] } })
+    .use(rehypeStringify)
+    .process(content)
+  return { markup: String(result), headings }
+}
+```
+
+- React rendering uses `html-react-parser` with a `replace` callback to swap `<a>` for router `<Link>` and add `loading="lazy"` to images.
+- Syntax highlighting: `shiki` via `codeToHtml(code, { lang, themes: { light: 'github-light', dark: 'tokyo-night' } })`.
+
+**Static content-collections setup**
+```sh
+npm install @content-collections/core @content-collections/vite
+```
+```ts
+// vite.config.ts
+import contentCollections from '@content-collections/vite'
+export default defineConfig({
+  vite: { plugins: [contentCollections()] },
+})
+```
+
+Defines typed collections in `content-collections.ts`; posts imported from `'content-collections'` as `allPosts`.
+
+**Dynamic fetching (server function)**
+```ts
+// src/utils/docs.server.ts
+export const fetchDocs = createServerFn({ method: 'GET' })
+  .inputValidator((params: FetchDocsParams) => params)
+  .handler(async ({ data: { repo, branch, filePath }, context }) => {
+    context.response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate')
+    context.response.headers.set('CDN-Cache-Control', 'max-age=300, stale-while-revalidate=300')
+    // ... fetch from GitHub raw URL
+  })
+```
+
+- Gotcha: dynamic approach has runtime cost; use CDN cache headers to mitigate.
+
+vs Next.js 16: Next.js has first-class MDX via `@next/mdx`; TanStack Start has no official MDX plugin — recommended path is the unified/remark/rehype pipeline or `content-collections`.
+
+---
+
+### SEO (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/seo
+
+- All head management goes through the `head` property on routes (returning `{ meta, links, scripts }`).
+- SSR is on by default; opt a route out with `ssr: false`.
+
+**Static meta tags**
+```tsx
+export const Route = createFileRoute('/')({
+  head: () => ({
+    meta: [
+      { title: 'My App - Home' },
+      { name: 'description', content: 'Welcome to My App...' },
+    ],
+  }),
+})
+```
+
+**Dynamic meta from loader data**
+```tsx
+export const Route = createFileRoute('/posts/$postId')({
+  loader: async ({ params }) => ({ post: await fetchPost(params.postId) }),
+  head: ({ loaderData }) => ({
+    meta: [
+      { title: loaderData.post.title },
+      { name: 'description', content: loaderData.post.excerpt },
+      { property: 'og:title', content: loaderData.post.title },
+      { property: 'og:image', content: loaderData.post.coverImage },
+      { name: 'twitter:card', content: 'summary_large_image' },
+    ],
+  }),
+})
+```
+
+**Canonical URL**
+```tsx
+head: ({ params }) => ({
+  links: [{ rel: 'canonical', href: `https://myapp.com/posts/${params.postId}` }],
+})
+```
+
+**JSON-LD structured data**
+```tsx
+head: ({ loaderData }) => ({
+  scripts: [{
+    type: 'application/ld+json',
+    children: JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: loaderData.post.title,
+      author: { '@type': 'Person', name: loaderData.post.author.name },
+      datePublished: loaderData.post.publishedAt,
+    }),
+  }],
+})
+```
+
+**Sitemap (built-in, requires prerendering enabled)**
+```ts
+// vite.config.ts
+tanstackStart({
+  prerender: { enabled: true, crawlLinks: true },
+  sitemap: { enabled: true, host: 'https://myapp.com' },
+})
+```
+
+**Dynamic sitemap server route**
+```ts
+// src/routes/sitemap[.]xml.ts
+export const Route = createFileRoute('/sitemap.xml')({
+  server: {
+    handlers: {
+      GET: async () => {
+        const posts = await fetchAllPosts()
+        const sitemap = `<?xml ...><urlset>...</urlset>`
+        return new Response(sitemap, { headers: { 'Content-Type': 'application/xml' } })
+      },
+    },
+  },
+})
+```
+
+**robots.txt (dynamic)**
+```ts
+// src/routes/robots[.]txt.ts — same server handler pattern
+```
+
+- Gotcha: filename convention for special routes uses `[.]` escape for dots: `sitemap[.]xml.ts`, `robots[.]txt.ts`.
+
+vs Next.js 16: Next.js uses the `metadata` export object or `generateMetadata` async function in `layout.tsx`/`page.tsx`; TanStack Start uses `head` on route definitions. Next.js has dedicated `app/sitemap.ts` and `app/robots.ts` file conventions; TanStack Start uses explicit server route handlers.
+
+---
+
+### LLM Optimization (LLMO) (cited)
+Source: https://tanstack.com/start/latest/docs/framework/react/guide/llm-optimization
+
+- LLMO (also called AI Optimization / Generative Engine Optimization) = structuring content so AI systems can accurately understand, cite, and recommend it.
+- TanStack Start supports LLMO via SSR (crawlers see full HTML), structured data (JSON-LD), head management, and server routes.
+
+**Key techniques:**
+
+1. **Structured data** — use schema.org JSON-LD in route `head.scripts` (Article, Product, Organization, FAQPage schemas — same `head` pattern as SEO above).
+2. **Machine-readable API endpoints** — return schema.org-annotated JSON from server route `GET` handlers.
+3. **`llms.txt` file** — analogous to `robots.txt` for AI systems:
+
+```ts
+// src/routes/llms[.]txt.ts
+export const Route = createFileRoute('/llms.txt')({
+  server: {
+    handlers: {
+      GET: async () => {
+        const content = `# My App\n> My App is a platform for...\n\n## Key Facts\n- Built with TanStack Start\n`
+        return new Response(content, { headers: { 'Content-Type': 'text/plain' } })
+      },
+    },
+  },
+})
+```
+
+4. **Content structure** — clear heading hierarchy (`h1` > `h2` > `h3`), factual prose, author attribution meta tags (`name: 'author'`, `property: 'article:author'`, `property: 'article:published_time'`).
+5. **Monitoring** — test with ChatGPT, Claude, Perplexity; validate structured data with Schema.org validator; track presence in AI-generated search overviews.
+
+- Gotcha: the `llms.txt` standard is emerging (not yet universally supported); treat it as complementary to `robots.txt`.
+
+vs Next.js 16: Next.js has no dedicated LLMO guide; the `app/robots.ts` file convention handles `robots.txt` but no equivalent `llms.txt` file convention — TanStack Start's server route handler approach is the equivalent pattern.
+
+</script>
+
+    <script>// MCQs for the TanStack Start guide. Keyed by lesson H3 title (without "(cited)" suffix and trimmed).
+      // 2 questions per lesson. Each question: { q, options[4], answer (index), explain }
+      window.MCQS = {
+        "TanStack Start Overview": [
+          {
+            q: "What does TanStack Router alone (without TanStack Start) provide?",
+            options: [
+              "Full-stack SSR with server functions",
+              "Client-side routing only",
+              "A wrapper around Next.js App Router",
+              "Static site generation only"
+            ],
+            answer: 1,
+            explain: "Router alone is client-side only. Start extends Router with server capabilities. There is no hybrid mode - you pick one."
+          },
+          {
+            q: "Which best describes TanStack Start's relationship to Next.js?",
+            options: [
+              "It is a Next.js plugin",
+              "It is a Vercel-owned alternative",
+              "It is a full-stack framework analogous to Next.js but built on TanStack Router + Vite",
+              "It is a routing library extension only"
+            ],
+            answer: 2,
+            explain: "Start is to TanStack Router what Next.js is to React - the full-stack wrapper. RSC support is experimental in Start, first-class in Next.js."
+          }
+        ],
+        "TanStack Start: Getting Started": [
+          {
+            q: "What is the recommended CLI command to scaffold a new TanStack Start project?",
+            options: [
+              "npx create-tanstack-app",
+              "npx @tanstack/cli@latest create",
+              "npm init tanstack-start",
+              "npx start@latest"
+            ],
+            answer: 1,
+            explain: "The official CLI is `npx @tanstack/cli@latest create`. It prompts for package manager and optional tooling like Tailwind/ESLint."
+          },
+          {
+            q: "Which bundler does TanStack Start use?",
+            options: [
+              "Webpack",
+              "Turbopack",
+              "Vite",
+              "esbuild standalone"
+            ],
+            answer: 2,
+            explain: "Vite is the bundler. There is no Turbopack equivalent - TanStack Start is Vite-based and Vite-native throughout."
+          }
+        ],
+        "TanStack Start: Build from Scratch": [
+          {
+            q: "What is special about `routeTree.gen.ts`?",
+            options: [
+              "It is hand-written and updated manually after adding routes",
+              "It is auto-generated by the Vite plugin and must NOT be edited manually",
+              "It is the entry point for the server",
+              "It is optional and only needed for dynamic routes"
+            ],
+            answer: 1,
+            explain: "routeTree.gen.ts is auto-generated on dev/build. Editing it manually will be overwritten. It contains the typed route tree."
+          },
+          {
+            q: "Which two components MUST be placed inside `__root.tsx` for hydration to work?",
+            options: [
+              "<Outlet /> and <Suspense />",
+              "<HeadContent /> and <Scripts />",
+              "<Router /> and <Provider />",
+              "<App /> and <Hydrate />"
+            ],
+            answer: 1,
+            explain: "<HeadContent /> renders head meta and <Scripts /> injects client JS. Forgetting <Scripts /> breaks hydration."
+          }
+        ],
+        "TanStack Start vs Next.js vs React Router - Comparison": [
+          {
+            q: "How does TanStack Start handle SSR control compared to Next.js?",
+            options: [
+              "Same as Next.js - all routes SSR by default with no opt-out",
+              "Selective per-route SSR built-in (true / 'data-only' / false)",
+              "No SSR support at all",
+              "SSR is opt-in per component"
+            ],
+            answer: 1,
+            explain: "TanStack Start has selective SSR per route. Next.js requires workarounds since every page is either Server Component (SSR) or 'use client' (still hydrates SSR'd HTML)."
+          },
+          {
+            q: "What is the current production maturity of TanStack Start?",
+            options: [
+              "v1.0 stable, GA",
+              "Pre-alpha, do not use",
+              "Release Candidate (feature-complete, stabilizing toward v1)",
+              "Beta, server features missing"
+            ],
+            answer: 2,
+            explain: "TanStack Start is in RC - API stable, feature-complete, may have edge-case bugs. Next.js and React Router are production-proven at scale."
+          }
+        ],
+        "TanStack Start vs Next.js": [
+          {
+            q: "What is the key 'mental model inversion' between Next.js and TanStack Start?",
+            options: [
+              "Next.js: client by default, opt into server. Start: server by default, opt into client.",
+              "Next.js: Server Components by default, opt into client via 'use client'. Start: interactive (client) by default, opt into server-only.",
+              "Both have identical defaults",
+              "Start has no concept of server/client split"
+            ],
+            answer: 1,
+            explain: "Next.js defaults to RSC (server). TanStack Start defaults to interactive (client-eligible) and you opt code into server-only via createServerFn / createServerOnlyFn."
+          },
+          {
+            q: "How do server function inputs differ between Next.js Server Actions and TanStack Start?",
+            options: [
+              "Identical - both validate at compile time",
+              "Next.js validates at compile time, Start at runtime",
+              "Next.js has no compile-time input validation; Start uses .inputValidator() (e.g. Zod) for typed inputs",
+              "Start has no input validation"
+            ],
+            answer: 2,
+            explain: "Next.js Server Actions take FormData with no inherent type safety. createServerFn().inputValidator(z.object({...})) gives compile-time and runtime validation."
+          }
+        ],
+        "Migrate from Next.js": [
+          {
+            q: "What does Next.js's `app/posts/[slug]/page.tsx` map to in TanStack Start?",
+            options: [
+              "src/app/posts/[slug]/page.tsx",
+              "src/app/posts/$slug.tsx",
+              "src/routes/posts.dynamic(slug).tsx",
+              "src/app/posts.slug.tsx"
+            ],
+            answer: 1,
+            explain: "Dynamic segments use `$param` instead of `[param]`. Catch-all is `$.tsx` instead of `[...slug]`."
+          },
+          {
+            q: "When migrating Next.js's `<Link href=\"/dashboard\">`, what changes?",
+            options: [
+              "Nothing - the same Link works",
+              "Import from '@tanstack/react-router' and use `to=` instead of `href=`",
+              "Use plain <a> tags",
+              "Use useRouter().push() instead"
+            ],
+            answer: 1,
+            explain: "`import { Link } from '@tanstack/react-router'` and the prop is `to=`, not `href=`."
+          }
+        ],
+        "Routing": [
+          {
+            q: "How is a dynamic route like `/posts/:postId` defined in TanStack Start?",
+            options: [
+              "src/routes/posts/[postId].tsx",
+              "src/routes/posts/$postId.tsx",
+              "src/routes/posts/:postId.tsx",
+              "src/routes/posts/(postId).tsx"
+            ],
+            answer: 1,
+            explain: "Dynamic segments use `$param` filename convention. Wildcards use `$.tsx` (with `_splat` param)."
+          },
+          {
+            q: "What does `getRouter()` in `src/router.tsx` need to return?",
+            options: [
+              "A cached singleton router instance",
+              "A fresh router instance each time it is called",
+              "A Promise resolving to a router",
+              "An array of routes"
+            ],
+            answer: 1,
+            explain: "getRouter() must return a fresh router instance each call. Returning a cached singleton breaks SSR isolation between requests."
+          }
+        ],
+        "Execution Model": [
+          {
+            q: "By default in TanStack Start, where does code run?",
+            options: [
+              "Server only - opt in to client with 'use client'",
+              "Client only - opt in to server with 'use server'",
+              "Isomorphically (both server and client) unless explicitly restricted",
+              "Build time only"
+            ],
+            answer: 2,
+            explain: "All code is isomorphic by default. You restrict with createServerFn (RPC), createServerOnlyFn, createClientOnlyFn, or createIsomorphicFn."
+          },
+          {
+            q: "Why is putting `process.env.SECRET` directly in a route loader unsafe?",
+            options: [
+              "process.env is undefined at runtime",
+              "Loaders are isomorphic - they run on both server and client, so the secret leaks into the client bundle",
+              "Loaders cannot access process.env at all",
+              "It works fine - this is the recommended pattern"
+            ],
+            answer: 1,
+            explain: "Loaders execute on both server (during SSR) and client (during navigation). Wrap secret access in createServerFn() or createServerOnlyFn() to keep it server-only."
+          }
+        ],
+        "Code Execution Patterns": [
+          {
+            q: "Which API is correct for accessing a server-only environment variable safely?",
+            options: [
+              "createIsomorphicFn(() => process.env.SECRET)",
+              "createServerOnlyFn(() => process.env.SECRET)",
+              "createClientOnlyFn(() => process.env.SECRET)",
+              "Just use process.env.SECRET directly anywhere"
+            ],
+            answer: 1,
+            explain: "createServerOnlyFn throws on the client and is tree-shaken from the client bundle, keeping secrets safe."
+          },
+          {
+            q: "What is `<ClientOnly fallback={...}>` used for?",
+            options: [
+              "Disabling SSR globally",
+              "Rendering a fallback during SSR and the wrapped content only after hydration on the client",
+              "Rendering nothing on the client",
+              "Lazy-loading server components"
+            ],
+            answer: 1,
+            explain: "<ClientOnly> lets SSR render the fallback (so the HTML is stable) and swap in the real component after client hydration. Useful for browser-API-dependent components."
+          }
+        ],
+        "Import Protection": [
+          {
+            q: "What does Import Protection do in TanStack Start?",
+            options: [
+              "Encrypts source code at build time",
+              "Checks every import in source files at dev/build time to prevent environment-boundary crossings",
+              "Lazy-loads imports for performance",
+              "Generates TypeScript declaration files"
+            ],
+            answer: 1,
+            explain: "Import Protection is an experimental feature that catches imports of `*.server.*` from client code (and similar) before they cause runtime issues."
+          },
+          {
+            q: "What is the default behavior when an import-protection violation occurs in development vs production?",
+            options: [
+              "Both crash with errors",
+              "Both silently pass",
+              "Dev: warning + safe proxy mock. Prod build: build failure.",
+              "Dev: build failure. Prod: warning only."
+            ],
+            answer: 2,
+            explain: "Dev mode uses behavior: 'mock' so violations log a warning but continue with safe proxies. Production build uses behavior: 'error' so violations halt the build."
+          }
+        ],
+        "Environment Variables": [
+          {
+            q: "Which prefix exposes an environment variable to client code in TanStack Start?",
+            options: [
+              "NEXT_PUBLIC_",
+              "PUBLIC_",
+              "VITE_",
+              "REACT_APP_"
+            ],
+            answer: 2,
+            explain: "Vite-based, so client-visible vars use the VITE_ prefix and are accessed via import.meta.env.VITE_X. Unprefixed vars on client return undefined intentionally."
+          },
+          {
+            q: "Why must secrets NEVER be prefixed with `VITE_`?",
+            options: [
+              "VITE_ vars are slower to access",
+              "VITE_ vars are inlined into the JS bundle sent to browsers",
+              "VITE_ vars don't work on the server",
+              "VITE_ vars are deprecated"
+            ],
+            answer: 1,
+            explain: "Any VITE_-prefixed var is inlined into the client bundle at build time and visible to anyone who downloads your JS. Keep secrets unprefixed and access via process.env in server-only code."
+          }
+        ],
+        "Server Functions": [
+          {
+            q: "What is the default HTTP method for `createServerFn()` if you don't override it?",
+            options: [
+              "POST",
+              "GET",
+              "PUT",
+              "Auto-detected based on usage"
+            ],
+            answer: 1,
+            explain: "GET is the default. Pass { method: 'POST' } for mutations. Note: Next.js Server Actions only support POST; TanStack server functions support any method."
+          },
+          {
+            q: "How do you safely call a server function from inside `useQuery`?",
+            options: [
+              "Pass the function reference directly",
+              "Wrap it in useMemo",
+              "Use `useServerFn(fn)` to get a stable reference safe for hooks/event handlers",
+              "Call it inside useEffect only"
+            ],
+            answer: 2,
+            explain: "useServerFn(fn) returns a stable reference. Passing a fresh reference to useQuery on every render would invalidate the cache."
+          }
+        ],
+        "Server Components": [
+          {
+            q: "What is the status of React Server Components in TanStack Start?",
+            options: [
+              "Stable and the default since v1",
+              "Experimental - requires @vitejs/plugin-rsc, React 19+, Vite 7+",
+              "Not supported at all",
+              "Stable but disabled by default"
+            ],
+            answer: 1,
+            explain: "RSC is experimental in Start. You must enable rsc: true in the Vite plugin and add @vitejs/plugin-rsc. Next.js RSC is stable and file-system-based."
+          },
+          {
+            q: "Why use 'render props' instead of `props.children` in a server component composite?",
+            options: [
+              "Render props are faster",
+              "React.Children.map() and cloneElement() don't work on props.children in server components",
+              "props.children is deprecated",
+              "Render props enable SEO"
+            ],
+            answer: 1,
+            explain: "Server components can't introspect children with React.Children.map / cloneElement. Render props let the server pass data forward to client-rendered content via callbacks (with serializable args)."
+          }
+        ],
+        "Static Server Functions": [
+          {
+            q: "Where in the middleware chain must `staticFunctionMiddleware` be placed?",
+            options: [
+              "First - before any other middleware",
+              "Anywhere",
+              "Last - it must be the FINAL middleware applied",
+              "It cannot be combined with other middleware"
+            ],
+            answer: 2,
+            explain: "staticFunctionMiddleware must be the last middleware. The cache key is function ID + parameters/payload hash, computed after upstream middleware runs."
+          },
+          {
+            q: "When does a static server function actually execute its handler in production?",
+            options: [
+              "On every request",
+              "Once per build during prerendering, then cached as JSON",
+              "Lazily on first client call only",
+              "Never - it always returns null"
+            ],
+            answer: 1,
+            explain: "Build phase caches the result as a JSON file. Runtime phase serves from the cache - subsequent client calls fetch the JSON, no server invocation."
+          }
+        ],
+        "Environment Functions": [
+          {
+            q: "What happens if you call a `createServerOnlyFn()` from the browser?",
+            options: [
+              "It silently returns undefined",
+              "It throws: 'createServerOnlyFn() functions can only be called on the server!'",
+              "It transparently runs the code on the server via RPC",
+              "It runs on the client without issue"
+            ],
+            answer: 1,
+            explain: "createServerOnlyFn throws on the client and is tree-shaken so the implementation never ships in the client bundle. Use createServerFn for RPC behavior instead."
+          },
+          {
+            q: "What does `createIsomorphicFn()` (with no .server() or .client()) return?",
+            options: [
+              "An error",
+              "A no-op that returns undefined on both sides",
+              "The string 'isomorphic'",
+              "It throws at runtime"
+            ],
+            answer: 1,
+            explain: "Partial implementations are valid - missing sides are no-ops returning undefined. Empty createIsomorphicFn() is a no-op on both sides."
+          }
+        ],
+        "Middleware": [
+          {
+            q: "What is the difference between request middleware and server function middleware?",
+            options: [
+              "No difference - they are aliases",
+              "Request middleware applies to all server requests (only .server() method); server function middleware applies only to server functions and supports .client(), .server(), and .inputValidator()",
+              "Request middleware is client-side; function middleware is server-side",
+              "Request middleware is for HTTP only; function middleware is for WebSockets"
+            ],
+            answer: 1,
+            explain: "createMiddleware() = request middleware. createMiddleware({ type: 'function' }) = server function middleware. The latter has additional methods including a client-side hook."
+          },
+          {
+            q: "Is client context automatically sent to the server in middleware?",
+            options: [
+              "Yes - context flows transparently",
+              "No - you must explicitly opt in via `next({ sendContext: {...} })`, and validate it on the server (treat as untrusted)",
+              "Only in production",
+              "Only with cookies enabled"
+            ],
+            answer: 1,
+            explain: "Client context is NOT sent automatically. Use sendContext to opt in, and treat the value as untrusted input on the server."
+          }
+        ],
+        "Error Boundaries": [
+          {
+            q: "How are route-level errors handled in TanStack Start?",
+            options: [
+              "An `error.tsx` file convention per segment, like Next.js",
+              "An `errorComponent` declared inline on the route object (or `defaultErrorComponent` on the router)",
+              "Global try/catch in the root layout only",
+              "Errors are not catchable - they always bubble"
+            ],
+            answer: 1,
+            explain: "TanStack Router uses inline errorComponent on the route object. Errors thrown in beforeLoad or loader are caught by the nearest errorComponent up the tree."
+          },
+          {
+            q: "What does the `reset()` function on `ErrorComponentProps` do?",
+            options: [
+              "Reloads the entire page",
+              "Triggers a re-render of the route (use after correcting underlying state)",
+              "Logs the error to Sentry",
+              "Clears localStorage"
+            ],
+            answer: 1,
+            explain: "reset() triggers a re-render. You typically call it after the user/code has fixed whatever caused the error."
+          }
+        ],
+        "Server Routes": [
+          {
+            q: "What is the difference between server functions and server routes?",
+            options: [
+              "They are identical",
+              "Server functions are RPC calls; server routes are raw HTTP endpoints (webhooks, REST APIs, auth callbacks) defined via `server.handlers`",
+              "Server routes are deprecated",
+              "Server functions only run at build time; server routes run at runtime"
+            ],
+            answer: 1,
+            explain: "Server functions = type-safe RPC. Server routes = raw HTTP endpoints with method handlers (GET/POST/etc.) on a route's `server.handlers`."
+          },
+          {
+            q: "What is the wildcard parameter name for a route file like `routes/file/$.ts`?",
+            options: [
+              "`wildcard`",
+              "`*`",
+              "`_splat`",
+              "`rest`"
+            ],
+            answer: 2,
+            explain: "The wildcard param is `_splat`, not a named segment. URL `/file/anything/here` puts `anything/here` in `params._splat`."
+          }
+        ],
+        "Hydration Errors": [
+          {
+            q: "Which is the LAST-RESORT strategy for fixing hydration mismatches?",
+            options: [
+              "Synchronizing locale/timezone via cookies + Accept-Language",
+              "<ClientOnly> with fallback",
+              "Selective SSR (`ssr: false` or `ssr: 'data-only'`)",
+              "`suppressHydrationWarning` on small isolated nodes"
+            ],
+            answer: 3,
+            explain: "Priority: cookies > Accept-Language > suppressHydrationWarning. The last is the escape hatch and should be limited to small isolated nodes."
+          },
+          {
+            q: "Why does `new Date().toLocaleString()` cause hydration errors?",
+            options: [
+              "Date is always undefined on the server",
+              "The server's locale/timezone differs from the client's, producing different HTML",
+              "It throws on Node.js",
+              "It doesn't - it's safe"
+            ],
+            answer: 1,
+            explain: "The server may render in UTC and the client in local time - the strings differ, triggering a hydration mismatch. Move time formatting into useEffect or use ClientOnly."
+          }
+        ],
+        "Selective SSR": [
+          {
+            q: "What does `ssr: 'data-only'` do for a route?",
+            options: [
+              "Disables both data fetching and rendering on the server",
+              "Runs `beforeLoad` and `loader` on the server but renders the component on the client only",
+              "Skips data fetching but renders on the server",
+              "Same as ssr: false"
+            ],
+            answer: 1,
+            explain: "'data-only' keeps fast server data fetching but skips server HTML render - good for avoiding hydration mismatches in complex client-only UI while still hitting the server for data."
+          },
+          {
+            q: "What is the rule for SSR inheritance in nested routes?",
+            options: [
+              "Children always inherit parent SSR exactly",
+              "Children can become MORE restrictive (true → 'data-only' → false) but cannot opt back into more SSR than the parent",
+              "Children always override parent SSR",
+              "There is no inheritance"
+            ],
+            answer: 1,
+            explain: "SSR config flows down. Child routes can only narrow it (more restrictive), never expand it back."
+          }
+        ],
+        "SPA Mode": [
+          {
+            q: "In SPA mode, do server functions and server routes still work?",
+            options: [
+              "No - SPA mode disables all server features",
+              "Yes - only the initial HTML render is skipped; server functions and server routes still work",
+              "Only in development",
+              "Only with a separate API server"
+            ],
+            answer: 1,
+            explain: "Critically, no SSR ≠ no server features. SPA mode ships a static HTML shell, but live server endpoints continue to work. Closest Next.js equivalent (output: 'export') disables server functions entirely."
+          },
+          {
+            q: "What does `useRouter().isShell()` return?",
+            options: [
+              "Always true",
+              "true during shell render, false after navigation",
+              "true only in development",
+              "It throws in SPA mode"
+            ],
+            answer: 1,
+            explain: "isShell() is true while the static shell renders, false once the router takes over. Unguarded use can cause style flashes."
+          }
+        ],
+        "Static Prerendering": [
+          {
+            q: "Which of these is NOT prerendered automatically by TanStack Start's `autoStaticPathsDiscovery`?",
+            options: [
+              "Static routes like /about",
+              "Routes with path params (e.g. /users/$userId)",
+              "Index routes",
+              "Pages without dynamic data"
+            ],
+            answer: 1,
+            explain: "Auto-discovery skips routes with path params, layout (underscore-prefixed) routes, and routes without components. Use `crawlLinks` or explicit `pages` config to prerender dynamic routes."
+          },
+          {
+            q: "How do you prerender dynamic routes that aren't auto-discovered?",
+            options: [
+              "Cannot be done",
+              "Enable `crawlLinks` to follow links from rendered HTML, or list them explicitly in `pages` config",
+              "Set `autoStaticPathsDiscovery: false`",
+              "Use `output: 'export'`"
+            ],
+            answer: 1,
+            explain: "crawlLinks: true extracts links from prerendered HTML and queues them. Explicit pages array lets you enumerate dynamic paths."
+          }
+        ],
+        "Incremental Static Regeneration (ISR)": [
+          {
+            q: "How does TanStack Start implement ISR?",
+            options: [
+              "First-class `revalidate` config like Next.js",
+              "Standard HTTP `Cache-Control` headers (max-age, s-maxage, stale-while-revalidate) consumed by any CDN",
+              "Built-in tag-based revalidation",
+              "ISR is not supported"
+            ],
+            answer: 1,
+            explain: "TanStack Start does NOT have a framework primitive. It uses standard Cache-Control with s-maxage and stale-while-revalidate headers - any CDN respects them. Next.js bundles this as `revalidate`."
+          },
+          {
+            q: "What is the on-demand revalidation pattern in TanStack Start?",
+            options: [
+              "Call revalidatePath() like Next.js",
+              "Trigger CDN cache purge via the CDN provider's API (e.g. Cloudflare Cache Purge) from a POST endpoint with auth",
+              "Restart the server",
+              "Use revalidateTag() from the router"
+            ],
+            answer: 1,
+            explain: "There's no built-in revalidatePath/Tag. You hit the CDN's purge API from a server route. Tag-based invalidation requires CDN-side integration."
+          }
+        ],
+        "Server Entry Point": [
+          {
+            q: "Is `src/server.ts` required?",
+            options: [
+              "Yes - the framework will not boot without it",
+              "No - if omitted, TanStack Start auto-provides a default WinterCG fetch handler",
+              "Only in production",
+              "Only when using server functions"
+            ],
+            answer: 1,
+            explain: "src/server.ts is optional. It's the place to inject custom request context, auth, DB setup, etc. Default exports a `{ fetch(req): Response }` handler."
+          },
+          {
+            q: "What interface must the default export of a custom `server.ts` satisfy?",
+            options: [
+              "Express-style `(req, res, next) => void`",
+              "WinterCG `{ fetch(req: Request): Response | Promise<Response> }`",
+              "A class extending HttpServer",
+              "Any function returning a Promise"
+            ],
+            answer: 1,
+            explain: "TanStack Start uses the WinterCG fetch handler convention. This is what makes Cloudflare Workers / Bun / Deno deployment work seamlessly."
+          }
+        ],
+        "CDN Asset URLs": [
+          {
+            q: "When using `transformAssets` to point at a CDN, what should Vite's `base` be set to?",
+            options: [
+              "'/' (the default)",
+              "'' (empty string)",
+              "The full CDN URL",
+              "It doesn't matter"
+            ],
+            answer: 1,
+            explain: "base: '' makes client-side navigation chunks resolve from the CDN. base: '/' would still load nav chunks from the app server even with transformAssets configured."
+          },
+          {
+            q: "Does `transformAssets` rewrite URLs for assets imported in components (e.g. `import logo from './logo.svg'`)?",
+            options: [
+              "Yes - it rewrites every asset URL",
+              "No - only modulepreload, stylesheet, and the client entry script. Component-imported assets need Vite's `experimental.renderBuiltUrl`",
+              "Only in production",
+              "Only for images"
+            ],
+            answer: 1,
+            explain: "transformAssets is scoped to framework-injected tags. For asset imports in code, use Vite's experimental.renderBuiltUrl in vite.config.ts."
+          }
+        ],
+        "Client Entry Point": [
+          {
+            q: "Why does TanStack Start hydrate against `document` rather than a sub-element?",
+            options: [
+              "Performance reasons only",
+              "Because TanStack Start renders the full HTML document (including <html>, <head>, <body>) on the server",
+              "It's a React 19 requirement only",
+              "It allows multiple roots"
+            ],
+            answer: 1,
+            explain: "Since the SSR output is the entire HTML document, hydrateRoot must target document - not a #root div like a typical SPA."
+          },
+          {
+            q: "Is `src/client.tsx` required?",
+            options: [
+              "Yes",
+              "No - if omitted, the framework provides a default that hydrates with StrictMode + StartClient",
+              "Only in production",
+              "Only when using SPA mode"
+            ],
+            answer: 1,
+            explain: "Optional. The default works for most apps. Override it to add global providers, error boundaries, or conditional StrictMode."
+          }
+        ],
+        "Hosting": [
+          {
+            q: "Who are the official first-party hosting partners for TanStack Start?",
+            options: [
+              "Vercel only",
+              "Cloudflare, Netlify, Railway",
+              "AWS, GCP, Azure",
+              "There are no official partners"
+            ],
+            answer: 1,
+            explain: "Cloudflare, Netlify, and Railway are first-party. Vercel is supported via the Nitro preset. The framework is platform-agnostic."
+          },
+          {
+            q: "How do you target a specific deployment platform in TanStack Start?",
+            options: [
+              "Set `deploy.target` in package.json",
+              "Use a Vite plugin in `vite.config.ts` (e.g. `cloudflare()`, `netlify()`, `nitro({ preset: 'bun' })`)",
+              "It auto-detects from environment variables",
+              "Edit a special tsconfig field"
+            ],
+            answer: 1,
+            explain: "Deployment is selected via Vite plugin composition - no framework-level lock-in. Compare to Next.js's `next.config.js` `output` field."
+          }
+        ],
+        "Authentication Overview": [
+          {
+            q: "Where is route protection typically declared in TanStack Start?",
+            options: [
+              "A global `middleware.ts` at the project root, like Next.js",
+              "The `beforeLoad` hook on a pathless layout route like `/_authed.tsx`",
+              "A `useAuth()` hook in every component",
+              "An HTTP middleware proxy"
+            ],
+            answer: 1,
+            explain: "Route protection lives in `beforeLoad` of a `_authed.tsx` pathless layout. Children of /_authed inherit the check. Throw redirect({ to: '/login' }) to bounce unauthenticated users."
+          },
+          {
+            q: "What is the minimum length for `SESSION_SECRET` when using `useSession`?",
+            options: [
+              "8 characters",
+              "16 characters",
+              "32 characters",
+              "No minimum"
+            ],
+            answer: 2,
+            explain: "useSession requires SESSION_SECRET of at least 32 characters. The session cookie is HTTP-only and encrypted with this secret."
+          }
+        ],
+        "Databases": [
+          {
+            q: "Where should database access happen in a TanStack Start app?",
+            options: [
+              "Anywhere - including client components, the framework handles isolation",
+              "Inside `createServerFn` handlers or route loaders - never directly from client components",
+              "Only in middleware",
+              "Only via API routes (server.handlers)"
+            ],
+            answer: 1,
+            explain: "DB access goes through createServerFn or route loaders (which are isomorphic - so wrap secrets/DB calls in createServerFn). Never import DB clients into client components."
+          },
+          {
+            q: "Is TanStack Start tied to a specific ORM?",
+            options: [
+              "Yes - Prisma is required",
+              "Yes - Drizzle is required",
+              "No - the framework is database-agnostic; Drizzle, Prisma, Kysely all work",
+              "Yes - a custom TanStack ORM"
+            ],
+            answer: 2,
+            explain: "Database-agnostic by design. Vetted partners include Neon, Convex, Prisma Postgres - but no ORM is mandated."
+          }
+        ],
+        "Observability": [
+          {
+            q: "Which APM tool is the primary partner mentioned in the TanStack Start docs?",
+            options: [
+              "DataDog",
+              "New Relic",
+              "Sentry",
+              "Honeycomb"
+            ],
+            answer: 2,
+            explain: "Sentry is the primary partner. DataDog, New Relic, Honeycomb are mentioned as alternatives. PostHog/Mixpanel are mentioned for analytics."
+          },
+          {
+            q: "What is `defineHandlerCallback` typically used for in observability?",
+            options: [
+              "Defining database transactions",
+              "Wrapping the SSR stream handler to set APM transaction names per route ID (e.g. New Relic setControllerName)",
+              "Validating user input",
+              "Caching responses"
+            ],
+            answer: 1,
+            explain: "defineHandlerCallback wraps the stream handler. You can read ctx.router.state.matches to get the routeId and tag the APM transaction with it - no Next.js equivalent."
+          }
+        ],
+        "Path Aliases": [
+          {
+            q: "What is the convention for path aliases in TanStack Start?",
+            options: [
+              "@/* → ./src/*",
+              "~/* → ./src/*",
+              "$lib/* → ./src/lib/*",
+              "src/* → ./src/*"
+            ],
+            answer: 1,
+            explain: "Convention is `~/*` mapped to `./src/*` in tsconfig. (You can pick anything, but the docs use ~.)"
+          },
+          {
+            q: "On Vite 8+, what is needed beyond the tsconfig `paths` setting?",
+            options: [
+              "Install vite-tsconfig-paths plugin",
+              "Just `resolve: { tsconfigPaths: true }` in vite.config.ts - native, no plugin needed",
+              "A custom Babel transform",
+              "Nothing - Vite reads paths automatically with no config"
+            ],
+            answer: 1,
+            explain: "Vite 8+ has native tsconfig paths support via resolve.tsconfigPaths: true. Vite ≤7 requires the vite-tsconfig-paths plugin."
+          }
+        ],
+        "Tailwind CSS Integration": [
+          {
+            q: "How is the Tailwind CSS file linked into a TanStack Start app?",
+            options: [
+              "Imported globally in `_app.tsx`",
+              "Imported as `?url` in __root.tsx and added to the route's `head.links` as a stylesheet",
+              "Auto-injected by the Vite plugin",
+              "Loaded via a <style> tag in client.tsx"
+            ],
+            answer: 1,
+            explain: "The pattern for global CSS in TanStack Start: `import appCss from '../styles/app.css?url'` and add to head.links. The triple-slash /// <reference types=\"vite/client\" /> is required for the ?url type."
+          },
+          {
+            q: "Which Tailwind version is recommended for new TanStack Start projects?",
+            options: [
+              "Tailwind v3 (legacy supported)",
+              "Tailwind v4 with @tailwindcss/vite plugin",
+              "Tailwind v2",
+              "Either - no recommendation"
+            ],
+            answer: 1,
+            explain: "v4 is recommended (Vite-native plugin). v3 is supported as legacy via PostCSS."
+          }
+        ],
+        "Rendering Markdown": [
+          {
+            q: "Does TanStack Start have a first-class MDX plugin like Next.js?",
+            options: [
+              "Yes - @tanstack/mdx is built in",
+              "No - the recommended path is the unified/remark/rehype pipeline or content-collections",
+              "Yes - MDX is the only supported approach",
+              "No - markdown rendering is not supported at all"
+            ],
+            answer: 1,
+            explain: "No official MDX plugin. Use unified + remark-parse + remark-gfm + remark-rehype + rehype-* + shiki for rendering. content-collections for type-safe build-time content."
+          },
+          {
+            q: "What's the difference between content-collections and the dynamic server-function approach?",
+            options: [
+              "Identical at runtime",
+              "content-collections is build-time (fast at runtime, requires rebuild on content changes); server-function is runtime (live updates, has runtime cost mitigated by CDN cache headers)",
+              "content-collections is deprecated",
+              "Server functions can't render markdown"
+            ],
+            answer: 1,
+            explain: "Static via content-collections: type-safe, build-time, fast. Dynamic via createServerFn: runtime fetching (e.g. from GitHub raw), use Cache-Control + CDN-Cache-Control to mitigate cost."
+          }
+        ],
+        "SEO": [
+          {
+            q: "How is meta/title set on a TanStack Start route?",
+            options: [
+              "Export a `metadata` object from the route file (Next.js style)",
+              "Return `{ meta, links, scripts }` from the route's `head` property (a function or object)",
+              "Edit a global meta.json file",
+              "Use a useMeta() hook"
+            ],
+            answer: 1,
+            explain: "The `head` property on a route returns an object with `meta`, `links`, and `scripts` arrays. Dynamic meta from loaders: head: ({ loaderData }) => ({ meta: [...] })."
+          },
+          {
+            q: "What is the filename convention for routes with dots, like sitemap.xml?",
+            options: [
+              "src/routes/sitemap.xml.ts",
+              "src/routes/sitemap[.]xml.ts (escaped dot in brackets)",
+              "src/routes/sitemap_xml.ts",
+              "src/routes/sitemap.ts then a redirect"
+            ],
+            answer: 1,
+            explain: "Use `[.]` to escape the dot in filenames. So `routes/sitemap[.]xml.ts` resolves to /sitemap.xml. Same for `robots[.]txt.ts` and `llms[.]txt.ts`."
+          }
+        ],
+        "LLM Optimization (LLMO)": [
+          {
+            q: "What is `llms.txt`?",
+            options: [
+              "A built-in TanStack Start route",
+              "An emerging convention (analogous to robots.txt) for AI systems, served via a server route handler at /llms.txt",
+              "A required configuration file",
+              "Replaces robots.txt entirely"
+            ],
+            answer: 1,
+            explain: "llms.txt is a non-universal but emerging standard. Treat it as complementary to robots.txt. Implement via a server.handlers GET on /llms.txt returning text/plain."
+          },
+          {
+            q: "Which technique is NOT in the TanStack Start LLMO toolkit?",
+            options: [
+              "JSON-LD structured data via head.scripts",
+              "Machine-readable JSON endpoints from server routes",
+              "Auto-generated AI sitemaps via a special @tanstack/ai plugin",
+              "Author meta tags (article:author, article:published_time)"
+            ],
+            answer: 2,
+            explain: "There's no @tanstack/ai plugin. The toolkit is structured data (JSON-LD), schema.org-annotated API endpoints, llms.txt, content structure (clear h1/h2/h3 hierarchy), and standard meta tags."
+          }
+        ]
+      };
+    </script>
+
+    <script>
+      /* ============= App state ============= */
+      const STORAGE_KEY = "tss-guide-v1";
+      const state = {
+        done: {},
+        scores: {},
+        current: null,
+        lessons: [],
+        bySection: {},
+        sectionOrder: [],
+      };
+
+      function load() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const data = JSON.parse(raw);
+            state.done = data.done || {};
+            state.scores = data.scores || {};
+          }
+        } catch (e) { }
+      }
+      function save() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ done: state.done, scores: state.scores }));
+        } catch (e) { }
+      }
+
+      /* ============= Parse markdown ============= */
+      function parseMarkdown() {
+        const raw = document.getElementById("md-source").textContent;
+        const lines = raw.split("\n");
+
+        const sections = [];
+        let curSection = null;
+        let curLesson = null;
+        let buf = [];
+
+        function pushLesson() {
+          if (curLesson) {
+            curLesson.body = buf.join("\n").trim();
+            buf = [];
+          }
+        }
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          const h2 = line.match(/^##\s+(.+)$/);
+          const h3 = line.match(/^###\s+(.+)$/);
+
+          if (h2 && !h3 && !line.startsWith("###")) {
+            pushLesson();
+            curLesson = null;
+            const title = h2[1].trim();
+            if (title === "Table of Contents") {
+              curSection = null;
+              continue;
+            }
+            curSection = { title, lessons: [], raw: title };
+            sections.push(curSection);
+            continue;
+          }
+          if (h3 && curSection) {
+            pushLesson();
+            let title = h3[1].trim();
+            title = title.replace(/\s*\(cited\)\s*$/, "");
+            curLesson = { title, body: "", sourceUrl: "" };
+            curSection.lessons.push(curLesson);
+            buf = [];
+            continue;
+          }
+          if (curLesson) {
+            const sm = line.match(/^Source:\s*(\S+)\s*$/);
+            if (sm && !curLesson.sourceUrl) {
+              curLesson.sourceUrl = sm[1];
+              continue;
+            }
+            buf.push(line);
+          } else if (curSection) {
+            if (!curSection.preludeBuf) curSection.preludeBuf = [];
+            curSection.preludeBuf.push(line);
+          }
+        }
+        pushLesson();
+
+        for (const s of sections) {
+          if (s.lessons.length === 0 && s.preludeBuf) {
+            s.lessons.push({
+              title: s.title,
+              body: s.preludeBuf.join("\n").trim(),
+              sourceUrl: "",
+              synthetic: true,
+            });
+          }
+          delete s.preludeBuf;
+        }
+
+        const flat = [];
+        const bySection = {};
+        const order = [];
+        for (const s of sections) {
+          bySection[s.title] = s.lessons;
+          order.push(s.title);
+          for (const l of s.lessons) {
+            const id = slugify(l.title);
+            l.id = id;
+            l.section = s.title;
+            flat.push(l);
+          }
+        }
+
+        state.lessons = flat;
+        state.bySection = bySection;
+        state.sectionOrder = order;
+      }
+
+      function slugify(s) {
+        return s.toLowerCase()
+          .replace(/[^\w\s-]/g, "")
+          .replace(/\s+/g, "-")
+          .replace(/-+/g, "-")
+          .replace(/^-|-$/g, "");
+      }
+
+      /* ============= Sidebar ============= */
+      function renderNav() {
+        const navEl = document.getElementById("nav");
+        navEl.innerHTML = "";
+
+        const homeBlock = document.createElement("div");
+        homeBlock.className = "nav-section";
+        homeBlock.innerHTML = `
+    <ul class="nav-list">
+      <li><a class="nav-link" data-id="__home__">
+        <span class="check"></span><span class="ttl">Overview</span>
+      </a></li>
+    </ul>
+  `;
+        navEl.appendChild(homeBlock);
+
+        for (const sectionTitle of state.sectionOrder) {
+          const lessons = state.bySection[sectionTitle];
+          if (!lessons.length) continue;
+          const section = document.createElement("div");
+          section.className = "nav-section";
+
+          const pretty = sectionTitle.replace(/^Section\s+\d+\s*[\u2014-]\s*/, "");
+          const num = sectionTitle.match(/Section\s+(\d+)/);
+          section.innerHTML = `
+      <div class="nav-section-title">
+        ${num ? `<span style="color:var(--accent)">${String(num[1]).padStart(2, "0")}</span>` : ""}
+        <span>${escapeHtml(pretty)}</span>
+      </div>
+      <ul class="nav-list"></ul>
+    `;
+          const ul = section.querySelector("ul");
+          for (const l of lessons) {
+            const li = document.createElement("li");
+            li.innerHTML = `
+        <a class="nav-link${state.done[l.id] ? " done" : ""}" data-id="${l.id}">
+          <span class="check"></span><span class="ttl">${escapeHtml(l.title)}</span>
+        </a>
+      `;
+            ul.appendChild(li);
+          }
+          navEl.appendChild(section);
+        }
+
+        navEl.addEventListener("click", e => {
+          const link = e.target.closest(".nav-link");
+          if (!link) return;
+          e.preventDefault();
+          navigate(link.dataset.id);
+          document.getElementById("sidebar").classList.remove("open");
+          document.getElementById("backdrop").classList.remove("show");
+        });
+      }
+
+      /* ============= Render ============= */
+      marked.setOptions({
+        gfm: true,
+        breaks: false,
+      });
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      }
+
+      function findLesson(id) {
+        return state.lessons.find(l => l.id === id);
+      }
+
+      function lessonIndex(id) {
+        return state.lessons.findIndex(l => l.id === id);
+      }
+
+      function navigate(id) {
+        state.current = id;
+        if (id === "__home__") {
+          renderHome();
+        } else {
+          renderLesson(id);
+        }
+        document.querySelectorAll(".nav-link").forEach(el => {
+          el.classList.toggle("active", el.dataset.id === id);
+        });
+        window.scrollTo({ top: 0, behavior: "instant" });
+        try { history.replaceState(null, "", "#" + id); } catch (e) { }
+        updateProgress();
+      }
+
+      function renderHome() {
+        const root = document.getElementById("content");
+        document.getElementById("crumbs").innerHTML = `<span class="here">Field Guide</span>`;
+        document.getElementById("scorePill").style.display = "none";
+
+        const totalLessons = state.lessons.filter(l => !l.synthetic).length;
+        const sectionCount = state.sectionOrder.filter(s => state.bySection[s].some(l => !l.synthetic)).length;
+        const totalQuizzes = state.lessons.reduce((n, l) => n + ((window.MCQS[l.title] || []).length), 0);
+
+        let html = `<section class="home lesson-frame active">
+    <div class="kicker">A field guide \u00b7 April 2026 \u00b7 Migrating from Next.js 16</div>
+    <h1 class="display">Start with <em>TanStack</em>.<br/>End the framework debate.</h1>
+    <p class="lede">A practical, opinionated walkthrough of TanStack Start - the Vite-native, type-first, Next.js-alternative full-stack React framework. Forty lessons, every gotcha mapped against Next.js 16 App Router.</p>
+
+    <div class="home-stats">
+      <div class="home-stat"><div class="num">${totalLessons}</div><div class="lbl">Lessons</div></div>
+      <div class="home-stat"><div class="num">${sectionCount}</div><div class="lbl">Sections</div></div>
+      <div class="home-stat"><div class="num">${totalQuizzes}</div><div class="lbl">Questions</div></div>
+    </div>
+
+    <div class="home-toc">
+      <h3>The Table of Contents</h3>
+      <div class="home-sections"></div>
+    </div>
+  </section>`;
+
+        root.innerHTML = html;
+        const grid = root.querySelector(".home-sections");
+
+        let n = 1;
+        for (const s of state.sectionOrder) {
+          const lessons = state.bySection[s];
+          if (!lessons.length) continue;
+          const realLessons = lessons.filter(l => !l.synthetic);
+          const pretty = s.replace(/^Section\s+\d+\s*[\u2014-]\s*/, "");
+          const numMatch = s.match(/Section\s+(\d+)/);
+          const num = numMatch ? numMatch[1].padStart(2, "0") : String(n).padStart(2, "0");
+
+          const card = document.createElement("a");
+          card.className = "home-section-card";
+          card.dataset.id = lessons[0].id;
+          card.innerHTML = `
+      <div class="num">CHAPTER ${num}</div>
+      <div class="ttl">${escapeHtml(pretty)}</div>
+      <div class="lessons">${realLessons.length || 1} ${realLessons.length === 1 ? "lesson" : "lessons"}${realLessons.length ? "" : " \u00b7 reference"}</div>
+    `;
+          card.addEventListener("click", e => {
+            e.preventDefault();
+            navigate(card.dataset.id);
+          });
+          grid.appendChild(card);
+          n++;
+        }
+      }
+
+      function renderLesson(id) {
+        const root = document.getElementById("content");
+        const lesson = findLesson(id);
+        if (!lesson) { renderHome(); return; }
+
+        const idx = lessonIndex(id);
+        const realLessons = state.lessons.filter(l => !l.synthetic);
+        const realIdx = realLessons.findIndex(l => l.id === id);
+        const sectionTitle = lesson.section;
+        const prettySection = sectionTitle.replace(/^Section\s+\d+\s*[\u2014-]\s*/, "");
+
+        document.getElementById("crumbs").innerHTML = `
+    <span>${escapeHtml(prettySection)}</span>
+    <span class="sep">/</span>
+    <span class="here">${escapeHtml(lesson.title)}</span>
+  `;
+
+        const scorePill = document.getElementById("scorePill");
+        const score = state.scores[id];
+        if (score) {
+          scorePill.textContent = `${score.correct} / ${score.total}`;
+          scorePill.style.display = "";
+        } else {
+          scorePill.style.display = "none";
+        }
+
+        const bodyHtml = marked.parse(lesson.body || "");
+        const eyebrowNum = realIdx >= 0
+          ? `\u2116 ${String(realIdx + 1).padStart(2, "0")} / ${String(realLessons.length).padStart(2, "0")}`
+          : "REFERENCE";
+
+        const sourceRow = lesson.sourceUrl
+          ? `<div class="lesson-source">Source: <a href="${escapeHtml(lesson.sourceUrl)}" target="_blank" rel="noopener">${escapeHtml(lesson.sourceUrl)}</a></div>`
+          : "";
+
+        const prev = state.lessons[idx - 1];
+        const next = state.lessons[idx + 1];
+
+        const prevHtml = prev
+          ? `<a class="lesson-nav-btn prev" data-id="${prev.id}"><div class="dir">\u2190 Previous</div><div class="ttl">${escapeHtml(prev.title)}</div></a>`
+          : `<span class="lesson-nav-btn prev disabled"><div class="dir">\u2190 Previous</div><div class="ttl">Beginning</div></span>`;
+
+        const nextHtml = next
+          ? `<a class="lesson-nav-btn next" data-id="${next.id}"><div class="dir">Next \u2192</div><div class="ttl">${escapeHtml(next.title)}</div></a>`
+          : `<span class="lesson-nav-btn next disabled"><div class="dir">Next \u2192</div><div class="ttl">End of guide</div></span>`;
+
+        root.innerHTML = `
+    <article class="lesson-frame active">
+      <div class="lesson-eyebrow"><span class="num">${eyebrowNum}</span><span class="source"></span><span>${escapeHtml(prettySection)}</span></div>
+      <h1 class="lesson-title">${escapeHtml(lesson.title)}</h1>
+      ${sourceRow}
+      <div class="prose">${bodyHtml}</div>
+      <div id="quiz-mount"></div>
+      <div class="lesson-nav">${prevHtml}${nextHtml}</div>
+    </article>
+  `;
+
+        root.querySelectorAll("pre code").forEach(b => {
+          const cls = b.className || "";
+          const m = cls.match(/language-(\w+)/);
+          const lang = m ? m[1] : "";
+          if (lang) b.parentElement.dataset.lang = lang;
+          try { hljs.highlightElement(b); } catch (e) { }
+        });
+
+        root.querySelectorAll(".lesson-nav-btn[data-id]").forEach(el => {
+          el.addEventListener("click", e => {
+            e.preventDefault();
+            navigate(el.dataset.id);
+          });
+        });
+
+        renderQuiz(lesson);
+      }
+
+      function renderQuiz(lesson) {
+        const mount = document.getElementById("quiz-mount");
+        const qs = (window.MCQS || {})[lesson.title];
+        if (!qs || !qs.length) {
+          mount.innerHTML = `
+      <div class="quiz">
+        <div class="quiz-eyebrow">Reference Section</div>
+        <h2 class="quiz-title">No quiz for this one.</h2>
+        <p class="quiz-sub">When you've absorbed the material, mark it complete to track your progress.</p>
+        <div class="quiz-summary show">
+          <div>
+            <div class="label">Status</div>
+            <div class="score" style="font-size:18px">${state.done[lesson.id] ? "Complete \u2713" : "Pending"}</div>
+          </div>
+          <button class="mark-done${state.done[lesson.id] ? " done" : ""}" id="mark-done-btn">${state.done[lesson.id] ? "Completed" : "Mark complete"}</button>
+        </div>
+      </div>
+    `;
+          document.getElementById("mark-done-btn").addEventListener("click", () => {
+            state.done[lesson.id] = !state.done[lesson.id];
+            save();
+            renderQuiz(lesson);
+            updateNavCheck(lesson.id);
+            updateProgress();
+          });
+          return;
+        }
+
+        const lessonScore = state.scores[lesson.id];
+        const answers = (lessonScore && lessonScore.answers) || {};
+
+        let html = `
+    <div class="quiz">
+      <div class="quiz-eyebrow">— Check your understanding</div>
+      <h2 class="quiz-title">A few questions.</h2>
+      <p class="quiz-sub">${qs.length} multiple-choice. Pick the answer you'd give without scrolling back.</p>
+  `;
+
+        qs.forEach((q, i) => {
+          const userPick = answers[i];
+          html += `
+      <div class="question" data-qi="${i}">
+        <div class="q-num">Q${i + 1}</div>
+        <div class="q-text">${escapeHtml(q.q)}</div>
+        <div class="options">
+          ${q.options.map((o, oi) => {
+            let cls = "option";
+            let dis = "";
+            if (userPick !== undefined) {
+              dis = "disabled";
+              if (oi === q.answer) cls += " correct";
+              else if (oi === userPick) cls += " wrong";
+            }
+            return `<button class="${cls}" data-opt="${oi}" ${dis}>
+              <span class="letter">${String.fromCharCode(65 + oi)}</span>
+              <span>${escapeHtml(o)}</span>
+            </button>`;
+          }).join("")}
+        </div>
+        <div class="explain ${userPick !== undefined ? "show" : ""}">
+          <b>${userPick === q.answer ? "Correct" : "Explanation"}</b>${escapeHtml(q.explain)}
+        </div>
+      </div>
+    `;
+        });
+
+        const allAnswered = qs.every((_, i) => answers[i] !== undefined);
+        const correct = qs.reduce((n, q, i) => n + (answers[i] === q.answer ? 1 : 0), 0);
+        const isDone = !!state.done[lesson.id];
+        html += `
+    <div class="quiz-summary ${allAnswered ? "show" : ""}" id="quiz-summary">
+      <div>
+        <div class="label">Score</div>
+        <div class="score">${correct} / ${qs.length}</div>
+      </div>
+      <button class="mark-done${isDone ? " done" : ""}" id="mark-done-btn">${isDone ? "Completed \u2713" : "Mark complete"}</button>
+    </div>
+  </div>`;
+
+        mount.innerHTML = html;
+
+        mount.querySelectorAll(".question").forEach(qEl => {
+          const qi = +qEl.dataset.qi;
+          qEl.querySelectorAll(".option").forEach(btn => {
+            btn.addEventListener("click", () => {
+              if (btn.disabled) return;
+              const oi = +btn.dataset.opt;
+              const score = state.scores[lesson.id] || { correct: 0, total: qs.length, answers: {} };
+              score.answers[qi] = oi;
+              score.total = qs.length;
+              score.correct = qs.reduce((n, q, i) => n + (score.answers[i] === q.answer ? 1 : 0), 0);
+              state.scores[lesson.id] = score;
+              save();
+              renderQuiz(lesson);
+              const scorePill = document.getElementById("scorePill");
+              scorePill.textContent = `${score.correct} / ${score.total}`;
+              scorePill.style.display = "";
+            });
+          });
+        });
+
+        const mdBtn = document.getElementById("mark-done-btn");
+        if (mdBtn) {
+          mdBtn.addEventListener("click", () => {
+            state.done[lesson.id] = !state.done[lesson.id];
+            save();
+            renderQuiz(lesson);
+            updateNavCheck(lesson.id);
+            updateProgress();
+          });
+        }
+      }
+
+      function updateNavCheck(id) {
+        document.querySelectorAll(`.nav-link[data-id="${id}"]`).forEach(el => {
+          el.classList.toggle("done", !!state.done[id]);
+        });
+      }
+
+      function updateProgress() {
+        const total = state.lessons.filter(l => !l.synthetic).length;
+        const done = state.lessons.filter(l => !l.synthetic && state.done[l.id]).length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        document.getElementById("pctNum").textContent = pct;
+        document.getElementById("progressFill").style.width = pct + "%";
+      }
+
+      /* ============= Init ============= */
+      function init() {
+        load();
+        parseMarkdown();
+        renderNav();
+        updateProgress();
+
+        const hash = location.hash.slice(1);
+        if (hash && (hash === "__home__" || findLesson(hash))) {
+          navigate(hash);
+        } else {
+          navigate("__home__");
+        }
+
+        document.getElementById("menuBtn").addEventListener("click", () => {
+          document.getElementById("sidebar").classList.toggle("open");
+          document.getElementById("backdrop").classList.toggle("show");
+        });
+        document.getElementById("backdrop").addEventListener("click", () => {
+          document.getElementById("sidebar").classList.remove("open");
+          document.getElementById("backdrop").classList.remove("show");
+        });
+
+        document.getElementById("resetBtn").addEventListener("click", () => {
+          if (confirm("Reset all progress and quiz scores?")) {
+            state.done = {};
+            state.scores = {};
+            save();
+            document.querySelectorAll(".nav-link.done").forEach(el => el.classList.remove("done"));
+            updateProgress();
+            navigate(state.current || "__home__");
+          }
+        });
+
+        window.addEventListener("hashchange", () => {
+          const h = location.hash.slice(1);
+          if (h && (h === "__home__" || findLesson(h)) && h !== state.current) {
+            navigate(h);
+          }
+        });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    </script>
+  </body>
+
+</html>
